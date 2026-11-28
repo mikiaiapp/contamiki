@@ -26,6 +26,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
   const [showBalanceDetail, setShowBalanceDetail] = useState(false);
   const [showRecurrentsModal, setShowRecurrentsModal] = useState(false);
   const [showFavoritesList, setShowFavoritesList] = useState(false);
+  const [showFabMenu, setShowFabMenu] = useState(false);
+  const [flowTab, setFlowTab] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
+  const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [selectedCategoryAction, setSelectedCategoryAction] = useState<Category | null>(null);
@@ -558,54 +561,43 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
     setRecurrenceModalTx(null);
   };
 
+  const flowItems = flowTab === 'EXPENSE' ? dashboardData.flows.expenses : dashboardData.flows.incomes;
+  const heroColor = (n: number) => n < 0 ? 'text-rose-300' : n > 0 ? 'text-emerald-300' : 'text-slate-200';
+  const periodLabel = filter.timeRange === 'ALL' ? 'Todo' : filter.timeRange === 'YEAR' ? String(filter.referenceDate.getFullYear())
+    : filter.timeRange === 'MONTH' ? `${months[filter.referenceDate.getMonth()]} ${filter.referenceDate.getFullYear()}` : `${filter.customStart} → ${filter.customEnd}`;
+
   return (
-    <div className="space-y-8 md:space-y-12 pb-10">
-      {/* HEADER y NAVEGACIÓN TEMPORAL */}
-      <div className="flex flex-col xl:flex-row justify-between xl:items-end gap-8">
-        <div className="space-y-4 w-full xl:w-auto">
-          <div className="flex items-center justify-center md:justify-start gap-6">
-            {/* Logo Container - Visible on all screens, larger */}
-            <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-3xl shadow-sm border border-slate-100 p-1.5 shrink-0 overflow-hidden">
+    <div className="space-y-6 md:space-y-8 pb-10">
+      {/* CABECERA: logotipo, título y avisos */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="w-14 h-14 md:w-20 md:h-20 bg-white rounded-3xl shadow-sm border border-slate-100 p-1.5 shrink-0 overflow-hidden">
               <img src={displayLogo} className="w-full h-full object-cover rounded-2xl" onError={(e) => e.currentTarget.src = "/contamiki.jpg"} />
-            </div>
-
-            <div className="flex items-center gap-4">
-              <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter">Resumen.</h2>
-              {pendingRecurrents.length > 0 && (
-                <button
-                  onClick={() => setShowRecurrentsModal(true)}
-                  className="bg-rose-500 text-white px-4 py-2 rounded-2xl flex items-center gap-2 shadow-lg shadow-rose-200 animate-pulse lg:hover:scale-105 transition-transform active:scale-95 touch-manipulation"
-                  title="Movimientos recurrentes pendientes"
-                >
-                  <Bell size={18} />
-                  <span className="text-[12px] font-black">{pendingRecurrents.length}</span>
-                </button>
-              )}
-              {pendingCategorizationCount > 0 && (
-                <button
-                  onClick={() => onNavigateToTransactions({ filterPending: true })}
-                  className="bg-rose-500 text-white px-4 py-2 rounded-2xl flex items-center gap-2 shadow-lg shadow-rose-200 animate-pulse lg:hover:scale-105 transition-transform active:scale-95 touch-manipulation"
-                  title="Movimientos pendientes de categorizar"
-                >
-                  <AlertCircle size={18} />
-                  <span className="text-[12px] font-black">{pendingCategorizationCount} por categorizar</span>
-                </button>
-              )}
-              {unreviewedCount > 0 && (
-                <button
-                  onClick={() => onNavigateToTransactions({ filterUnreviewed: true })}
-                  className="bg-amber-500 text-white px-4 py-2 rounded-2xl flex items-center gap-2 shadow-lg shadow-amber-200 lg:hover:scale-105 transition-transform active:scale-95 touch-manipulation"
-                  title="Movimientos pendientes de revisar / puntear"
-                >
-                  <CircleDot size={18} />
-                  <span className="text-[12px] font-black">{unreviewedCount} por revisar</span>
-                </button>
-              )}
-            </div>
           </div>
+          <h2 className="text-3xl md:text-6xl font-black text-slate-900 tracking-tighter">Resumen.</h2>
+        </div>
+        <div className="flex items-center justify-end flex-wrap gap-1.5">
+          {pendingRecurrents.length > 0 && (
+            <button onClick={() => setShowRecurrentsModal(true)} className="bg-rose-500 text-white px-3 py-2 rounded-2xl flex items-center gap-1.5 shadow-lg shadow-rose-200 animate-pulse lg:hover:scale-105 transition-transform active:scale-95 touch-manipulation" title="Movimientos recurrentes pendientes">
+              <Bell size={16} /><span className="text-[12px] font-black">{pendingRecurrents.length}</span>
+            </button>
+          )}
+          {pendingCategorizationCount > 0 && (
+            <button onClick={() => onNavigateToTransactions({ filterPending: true })} className="bg-rose-500 text-white px-3 py-2 rounded-2xl flex items-center gap-1.5 shadow-lg shadow-rose-200 animate-pulse lg:hover:scale-105 transition-transform active:scale-95 touch-manipulation" title="Movimientos pendientes de categorizar">
+              <AlertCircle size={16} /><span className="text-[12px] font-black">{pendingCategorizationCount}<span className="hidden sm:inline"> por categorizar</span></span>
+            </button>
+          )}
+          {unreviewedCount > 0 && (
+            <button onClick={() => onNavigateToTransactions({ filterUnreviewed: true })} className="bg-amber-500 text-white px-3 py-2 rounded-2xl flex items-center gap-1.5 shadow-lg shadow-amber-200 lg:hover:scale-105 transition-transform active:scale-95 touch-manipulation" title="Movimientos pendientes de revisar / puntear">
+              <CircleDot size={16} /><span className="text-[12px] font-black">{unreviewedCount}<span className="hidden sm:inline"> por revisar</span></span>
+            </button>
+          )}
+        </div>
+      </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-3 justify-center md:justify-start">
-            <div className="flex items-center gap-2">
+      {/* PERIODO: Todo / Año / Mes / Personalizado (en pantalla grande, con anterior/siguiente y los botones de acción) */}
+      <div className="flex flex-col sm:flex-row items-center gap-3 justify-center md:justify-start">
+            <div className="hidden lg:flex items-center gap-2">
               <button onClick={() => navigatePeriod('prev')} className="p-3 bg-white border border-slate-200 rounded-xl lg:hover:bg-slate-50 shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={24} /></button>
               <button onClick={() => navigatePeriod('next')} className="p-3 bg-white border border-slate-200 rounded-xl lg:hover:bg-slate-50 shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={24} /></button>
             </div>
@@ -667,7 +659,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               </div>
             </div>
 
-            <div className="flex gap-2">
+            <div className="hidden lg:flex gap-2">
               <div className="relative">
                 <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Heart size={20} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                 {showFavoritesList && (
@@ -701,112 +693,112 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               <button onClick={() => onNavigateToTransactions({ action: 'IMPORT' })} className="w-12 h-12 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Bot size={20} /></button>
               <button onClick={() => onNavigateToTransactions({ action: 'NEW' })} className="w-12 h-12 bg-slate-950 text-white rounded-xl shadow-lg lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Plus size={20} /></button>
             </div>
-          </div>
-        </div>
       </div>
 
-      {/* TARJETAS KPI SUPERIORES */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl">
-        <button
-          onClick={() => setShowBalanceDetail(true)}
-          className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col justify-between min-h-[160px] text-left lg:hover:shadow-xl lg:hover:border-indigo-100 transition-all active:scale-[0.98] active:bg-slate-50 group touch-manipulation"
-        >
-          <div className="bg-indigo-50 text-indigo-600 w-12 h-12 rounded-2xl flex items-center justify-center mb-4 shadow-sm lg:group-hover:scale-110 transition-transform"><Banknote size={26} /></div>
-          <div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Patrimonio Global <span className="text-indigo-300 ml-1 opacity-0 lg:group-hover:opacity-100 transition-opacity">Ver detalle</span></p>
-            <p className={`text-3xl font-black tracking-tight ${getAmountColor(dashboardData.stats.balance)}`}>
-              {formatCurrency(dashboardData.stats.balance)}
-            </p>
+      {/* Barra fija en el móvil: periodo anterior / siguiente */}
+      <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3">
+        <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={22} /></button>
+        <span className="text-xs font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
+        <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={22} /></button>
+      </div>
+
+      {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) y ahorro del periodo */}
+      <div className="bg-gradient-to-br from-indigo-950 to-indigo-900 text-white rounded-[2rem] p-6 shadow-xl space-y-4 lg:max-w-xl">
+        <button onClick={() => setShowBalanceDetail(true)} className="w-full text-left space-y-2 active:opacity-80 touch-manipulation">
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] font-black text-indigo-300 uppercase tracking-[0.2em]">Patrimonio Global</p>
+            <span className="text-[10px] font-black text-indigo-200 uppercase tracking-widest">Ver detalle ›</span>
           </div>
+          <p className={`text-4xl font-black tracking-tight ${heroColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
         </button>
-        <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col justify-between min-h-[160px]">
-          <div className={`${dashboardData.stats.periodBalance >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} w-12 h-12 rounded-2xl flex items-center justify-center mb-4 shadow-sm`}><Scale size={26} /></div>
-          <div>
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Ahorro del Periodo</p>
-            <p className={`text-3xl font-black tracking-tight ${getAmountColor(dashboardData.stats.periodBalance)}`}>
-              {formatCurrency(dashboardData.stats.periodBalance)}
-            </p>
-          </div>
+        <div className="flex items-center justify-between bg-white/10 rounded-2xl px-4 py-3">
+          <p className="text-[10px] font-black text-indigo-200 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
+          <p className={`text-xl font-black tracking-tight ${heroColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
         </div>
       </div>
 
-      <div className="space-y-16">
-        <section className="space-y-6">
-          <div className="flex items-center justify-between border-b-2 border-emerald-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-emerald-100 text-emerald-600 p-2.5 rounded-2xl"><ArrowUpCircle size={28} /></div>
-              <h3 className="text-2xl md:text-3xl font-black text-slate-900 uppercase tracking-tighter">Ingresos</h3>
-            </div>
-            <span className={`text-2xl md:text-3xl font-black tracking-tighter ${getAmountColor(dashboardData.stats.income)}`}>{formatCurrency(dashboardData.stats.income)}</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {dashboardData.flows.incomes.map(item => (
-              <div key={item.family.id} className={`bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm lg:hover:shadow-lg transition-all ${item.total === 0 ? 'opacity-60' : ''}`}>
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-50">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-emerald-50 w-12 h-12 rounded-2xl flex items-center justify-center border border-emerald-100">
-                      {renderIcon(item.family.icon, "w-7 h-7")}
-                    </div>
-                    <span className="text-sm font-black text-slate-800 uppercase tracking-tight">{item.family.name}</span>
-                  </div>
-                  <span className={`text-lg font-black ${getAmountColor(item.total)}`}>{formatCurrency(item.total)}</span>
-                </div>
-                <div className="space-y-2">
-                  {item.categories.map(cat => (
-                    <div key={cat.category.id} onClick={() => setSelectedCategoryAction(cat.category)} className="flex items-center justify-between py-2 px-3 -mx-2 rounded-xl lg:hover:bg-emerald-50 cursor-pointer group transition-colors active:bg-emerald-100 touch-manipulation">
-                      <div className="flex items-center gap-3 overflow-hidden">
-                        <span className="text-lg lg:group-hover:scale-110 transition-transform">{renderIcon(cat.category.icon, "w-5 h-5")}</span>
-                        <span className="text-sm font-bold text-slate-600 truncate">{cat.category.name}</span>
-                      </div>
-                      <span className={`text-sm font-black opacity-80 lg:group-hover:opacity-100 ${getAmountColor(cat.total)}`}>
-                        {formatCurrency(cat.total)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+      {/* GASTOS / INGRESOS: una sola lista por pestañas */}
+      <div className="space-y-4">
+        <div className="grid grid-cols-2 gap-1.5 bg-slate-200/60 p-1 rounded-[1.25rem] lg:max-w-xl">
+          <button onClick={() => setFlowTab('EXPENSE')} className={`p-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'EXPENSE' ? 'bg-white shadow-sm' : ''}`}>
+            <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]"><ArrowDownCircle size={14} className="text-rose-500" />Gastos</span>
+            <span className={`block text-lg font-black tracking-tight mt-0.5 ${getAmountColor(dashboardData.stats.expense)}`}>{formatCurrency(dashboardData.stats.expense)}</span>
+          </button>
+          <button onClick={() => setFlowTab('INCOME')} className={`p-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'INCOME' ? 'bg-white shadow-sm' : ''}`}>
+            <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]"><ArrowUpCircle size={14} className="text-emerald-500" />Ingresos</span>
+            <span className={`block text-lg font-black tracking-tight mt-0.5 ${getAmountColor(dashboardData.stats.income)}`}>{formatCurrency(dashboardData.stats.income)}</span>
+          </button>
+        </div>
 
-        <section className="space-y-6">
-          <div className="flex items-center justify-between border-b-2 border-rose-100 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="bg-rose-100 text-rose-600 p-2.5 rounded-2xl"><ArrowDownCircle size={28} /></div>
-              <h3 className="text-2xl md:text-3xl font-black text-slate-900 uppercase tracking-tighter">Gastos</h3>
-            </div>
-            <span className={`text-2xl md:text-3xl font-black tracking-tighter ${getAmountColor(dashboardData.stats.expense)}`}>{formatCurrency(dashboardData.stats.expense)}</span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {dashboardData.flows.expenses.map(item => (
-              <div key={item.family.id} className={`bg-white rounded-[2rem] border border-slate-100 p-6 shadow-sm lg:hover:shadow-lg transition-all ${item.total === 0 ? 'opacity-60' : ''}`}>
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-50">
-                  <div className="flex items-center gap-3">
-                    <div className="bg-rose-50 w-12 h-12 rounded-2xl flex items-center justify-center border border-rose-100">
-                      {renderIcon(item.family.icon, "w-7 h-7")}
-                    </div>
-                    <span className="text-sm font-black text-slate-800 uppercase tracking-tight">{item.family.name}</span>
+        <div className="flex justify-end">
+          <button onClick={() => setExpandedFamilies(expandedFamilies.size > 0 ? new Set() : new Set(flowItems.map(i => i.family.id)))} className="text-[10px] font-black text-indigo-600 uppercase tracking-widest px-2 py-1 active:opacity-60 touch-manipulation">{expandedFamilies.size > 0 ? 'Cerrar todo' : 'Abrir todo'}</button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+          {flowItems.map(item => {
+            const isOpen = expandedFamilies.has(item.family.id);
+            const isIncome = flowTab === 'INCOME';
+            return (
+              <div key={item.family.id} className={`bg-white rounded-[1.75rem] border border-slate-100 shadow-sm overflow-hidden ${item.total === 0 ? 'opacity-60' : ''}`}>
+                <button onClick={() => { const s = new Set(expandedFamilies); if (s.has(item.family.id)) s.delete(item.family.id); else s.add(item.family.id); setExpandedFamilies(s); }} className="w-full flex items-center gap-3 p-4 text-left active:bg-slate-50 touch-manipulation">
+                  <div className={`${isIncome ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'} w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0`}>
+                    {renderIcon(item.family.icon, "w-7 h-7")}
                   </div>
+                  <span className="flex-1 min-w-0 text-sm font-black text-slate-800 uppercase tracking-tight truncate">{item.family.name}</span>
                   <span className={`text-lg font-black ${getAmountColor(item.total)}`}>{formatCurrency(item.total)}</span>
-                </div>
-                <div className="space-y-2">
-                  {item.categories.map(cat => (
-                    <div key={cat.category.id} onClick={() => setSelectedCategoryAction(cat.category)} className="flex items-center justify-between py-2 px-3 -mx-2 rounded-xl lg:hover:bg-rose-50 cursor-pointer group transition-colors active:bg-rose-100 touch-manipulation">
-                      <div className="flex items-center gap-3 overflow-hidden">
-                        <span className="text-lg lg:group-hover:scale-110 transition-transform">{renderIcon(cat.category.icon, "w-5 h-5")}</span>
-                        <span className="text-sm font-bold text-slate-600 truncate">{cat.category.name}</span>
+                  <ChevronRight size={18} className={`text-slate-300 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                </button>
+                {isOpen && (
+                  <div className="px-4 pb-4 pt-2 space-y-1 border-t border-slate-50">
+                    {item.categories.map(cat => (
+                      <div key={cat.category.id} onClick={() => setSelectedCategoryAction(cat.category)} className={`flex items-center justify-between py-2 px-3 -mx-2 rounded-xl ${isIncome ? 'lg:hover:bg-emerald-50' : 'lg:hover:bg-rose-50'} active:bg-slate-50 cursor-pointer group transition-colors`}>
+                        <div className="flex items-center gap-3 overflow-hidden">
+                          <span className="text-lg lg:group-hover:scale-110 transition-transform">{renderIcon(cat.category.icon, "w-5 h-5")}</span>
+                          <span className="text-sm font-bold text-slate-600 truncate">{cat.category.name}</span>
+                        </div>
+                        <span className={`text-sm font-black opacity-80 lg:group-hover:opacity-100 ${getAmountColor(cat.total)}`}>{formatCurrency(cat.total)}</span>
                       </div>
-                      <span className={`text-sm font-black opacity-80 lg:group-hover:opacity-100 ${getAmountColor(cat.total)}`}>
-                        {formatCurrency(cat.total)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-        </section>
+            );
+          })}
+        </div>
       </div>
+
+      {/* BOTÓN «+» FLOTANTE (móvil): plantillas, banco, importar y nuevo movimiento */}
+      <div className="lg:hidden fixed right-5 bottom-28 z-[90] flex flex-col items-end gap-3">
+        {showFabMenu && (
+          <>
+            <div className="fixed inset-0 -z-10 bg-slate-900/25 backdrop-blur-[1px]" onClick={() => setShowFabMenu(false)}></div>
+            <button onClick={() => { setShowFabMenu(false); onNavigateToTransactions({ action: 'NEW' }); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Nuevo movimiento<span className="w-9 h-9 bg-slate-950 text-white rounded-xl flex items-center justify-center"><Plus size={18} /></span></button>
+            <button onClick={() => { setShowFabMenu(false); onNavigateToTransactions({ action: 'IMPORT' }); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Importar<span className="w-9 h-9 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl flex items-center justify-center"><Bot size={18} /></span></button>
+            <button onClick={() => { setShowFabMenu(false); handleOpenBankSync(); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Sincronizar banco<span className="w-9 h-9 bg-sky-50 text-sky-600 border border-sky-100 rounded-xl flex items-center justify-center"><Building2 size={18} /></span></button>
+            <button onClick={() => { setShowFabMenu(false); setShowFavoritesList(true); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Plantillas rápidas<span className="w-9 h-9 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl flex items-center justify-center"><Heart size={18} /></span></button>
+          </>
+        )}
+        <button onClick={() => setShowFabMenu(!showFabMenu)} aria-label="Acciones" className="w-14 h-14 bg-slate-950 text-white rounded-2xl shadow-2xl flex items-center justify-center active:scale-95 transition-transform touch-manipulation"><Plus size={26} className={`transition-transform ${showFabMenu ? 'rotate-45' : ''}`} /></button>
+      </div>
+      {showFavoritesList && (
+        <div className="lg:hidden fixed inset-0 z-[150] flex items-center justify-center bg-slate-900/30 backdrop-blur-[1px] p-6" onClick={() => setShowFavoritesList(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 w-full max-w-xs" onClick={e => e.stopPropagation()}>
+            <div className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Plantillas Rápidas</div>
+            <div className="max-h-64 overflow-y-auto custom-scrollbar space-y-1">
+              {data.favorites && data.favorites.length > 0 ? (
+                data.favorites.map(fav => (
+                  <button key={fav.id} onClick={() => handleUseFavorite(fav)} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left active:bg-amber-100 touch-manipulation">
+                    <div className="bg-amber-100 text-amber-600 p-1.5 rounded-lg">
+                      {fav.icon?.startsWith('http') || fav.icon?.startsWith('data:image') ? <img src={fav.icon} className="w-4 h-4 object-contain rounded-sm" referrerPolicy="no-referrer" /> : <span className="text-xs">{fav.icon || '⭐'}</span>}
+                    </div>
+                    <div className="flex-1 min-w-0"><div className="text-xs font-bold text-slate-700 truncate">{fav.name}</div><div className="text-[9px] text-slate-400 font-medium truncate">{fav.description}</div></div>
+                  </button>
+                ))
+              ) : (<div className="p-4 text-center text-slate-400 text-xs">No hay favoritos.</div>)}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODALES */}
       {selectedCategoryAction && (
