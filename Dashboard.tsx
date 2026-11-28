@@ -26,7 +26,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
   const [showBalanceDetail, setShowBalanceDetail] = useState(false);
   const [showRecurrentsModal, setShowRecurrentsModal] = useState(false);
   const [showFavoritesList, setShowFavoritesList] = useState(false);
-  const [showFabMenu, setShowFabMenu] = useState(false);
   const [flowTab, setFlowTab] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
@@ -659,7 +658,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               </div>
             </div>
 
-            <div className="hidden lg:flex gap-2">
+      </div>
+
+      {/* Barra fija en el móvil: periodo anterior / siguiente */}
+      <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3">
+        <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={22} /></button>
+        <span className="text-base font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
+        <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={22} /></button>
+      </div>
+
+      {/* ENTRADA DE MOVIMIENTOS: plantillas, banco, importar y nuevo (justo encima de la tarjeta principal) */}
+            <div className="flex justify-center lg:justify-start gap-2">
               <div className="relative">
                 <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Heart size={20} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                 {showFavoritesList && (
@@ -693,26 +702,18 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               <button onClick={() => onNavigateToTransactions({ action: 'IMPORT' })} className="w-12 h-12 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Bot size={20} /></button>
               <button onClick={() => onNavigateToTransactions({ action: 'NEW' })} className="w-12 h-12 bg-slate-950 text-white rounded-xl shadow-lg lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Plus size={20} /></button>
             </div>
-      </div>
-
-      {/* Barra fija en el móvil: periodo anterior / siguiente */}
-      <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3">
-        <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={22} /></button>
-        <span className="text-xs font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
-        <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={22} /></button>
-      </div>
 
       {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) y ahorro del periodo */}
-      <div className="bg-gradient-to-br from-indigo-950 to-indigo-900 text-white rounded-[2rem] p-6 shadow-xl space-y-4 lg:max-w-xl">
+      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[2rem] p-6 shadow-xl space-y-4 lg:max-w-xl">
         <button onClick={() => setShowBalanceDetail(true)} className="w-full text-left space-y-2 active:opacity-80 touch-manipulation">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black text-indigo-300 uppercase tracking-[0.2em]">Patrimonio Global</p>
-            <span className="text-[10px] font-black text-indigo-200 uppercase tracking-widest">Ver detalle ›</span>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Patrimonio Global</p>
+            <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Ver detalle ›</span>
           </div>
           <p className={`text-4xl font-black tracking-tight ${heroColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
         </button>
         <div className="flex items-center justify-between bg-white/10 rounded-2xl px-4 py-3">
-          <p className="text-[10px] font-black text-indigo-200 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
+          <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
           <p className={`text-xl font-black tracking-tight ${heroColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
         </div>
       </div>
@@ -766,39 +767,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
           })}
         </div>
       </div>
-
-      {/* BOTÓN «+» FLOTANTE (móvil): plantillas, banco, importar y nuevo movimiento */}
-      <div className="lg:hidden fixed right-5 bottom-28 z-[90] flex flex-col items-end gap-3">
-        {showFabMenu && (
-          <>
-            <div className="fixed inset-0 -z-10 bg-slate-900/25 backdrop-blur-[1px]" onClick={() => setShowFabMenu(false)}></div>
-            <button onClick={() => { setShowFabMenu(false); onNavigateToTransactions({ action: 'NEW' }); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Nuevo movimiento<span className="w-9 h-9 bg-slate-950 text-white rounded-xl flex items-center justify-center"><Plus size={18} /></span></button>
-            <button onClick={() => { setShowFabMenu(false); onNavigateToTransactions({ action: 'IMPORT' }); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Importar<span className="w-9 h-9 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl flex items-center justify-center"><Bot size={18} /></span></button>
-            <button onClick={() => { setShowFabMenu(false); handleOpenBankSync(); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Sincronizar banco<span className="w-9 h-9 bg-sky-50 text-sky-600 border border-sky-100 rounded-xl flex items-center justify-center"><Building2 size={18} /></span></button>
-            <button onClick={() => { setShowFabMenu(false); setShowFavoritesList(true); }} className="flex items-center gap-3 bg-white border border-slate-200 rounded-2xl pl-4 pr-2 py-2 shadow-xl text-xs font-black text-slate-700 active:scale-95 touch-manipulation">Plantillas rápidas<span className="w-9 h-9 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl flex items-center justify-center"><Heart size={18} /></span></button>
-          </>
-        )}
-        <button onClick={() => setShowFabMenu(!showFabMenu)} aria-label="Acciones" className="w-14 h-14 bg-slate-950 text-white rounded-2xl shadow-2xl flex items-center justify-center active:scale-95 transition-transform touch-manipulation"><Plus size={26} className={`transition-transform ${showFabMenu ? 'rotate-45' : ''}`} /></button>
-      </div>
-      {showFavoritesList && (
-        <div className="lg:hidden fixed inset-0 z-[150] flex items-center justify-center bg-slate-900/30 backdrop-blur-[1px] p-6" onClick={() => setShowFavoritesList(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-100 p-2 w-full max-w-xs" onClick={e => e.stopPropagation()}>
-            <div className="px-3 py-2 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Plantillas Rápidas</div>
-            <div className="max-h-64 overflow-y-auto custom-scrollbar space-y-1">
-              {data.favorites && data.favorites.length > 0 ? (
-                data.favorites.map(fav => (
-                  <button key={fav.id} onClick={() => handleUseFavorite(fav)} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left active:bg-amber-100 touch-manipulation">
-                    <div className="bg-amber-100 text-amber-600 p-1.5 rounded-lg">
-                      {fav.icon?.startsWith('http') || fav.icon?.startsWith('data:image') ? <img src={fav.icon} className="w-4 h-4 object-contain rounded-sm" referrerPolicy="no-referrer" /> : <span className="text-xs">{fav.icon || '⭐'}</span>}
-                    </div>
-                    <div className="flex-1 min-w-0"><div className="text-xs font-bold text-slate-700 truncate">{fav.name}</div><div className="text-[9px] text-slate-400 font-medium truncate">{fav.description}</div></div>
-                  </button>
-                ))
-              ) : (<div className="p-4 text-center text-slate-400 text-xs">No hay favoritos.</div>)}
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* MODALES */}
       {selectedCategoryAction && (
@@ -992,7 +960,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               </div>
               <div className="mt-12 pt-8 border-t border-slate-100 flex justify-between items-center px-4">
                 <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Patrimonio Neto Total</span>
-                <span className={`text-3xl font-black tracking-tighter ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</span>
+                <span className={`text-2xl md:text-3xl font-black tracking-tighter whitespace-nowrap shrink-0 ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</span>
               </div>
             </div>
           </div>
