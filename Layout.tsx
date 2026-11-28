@@ -570,13 +570,13 @@ export const Layout: React.FC<LayoutProps> = ({ currentView, setCurrentView, chi
             key={item.id}
             onClick={() => setCurrentView(item.id)}
             className={`flex-1 flex flex-col items-center justify-center gap-1 transition-all relative active:bg-white/10 active:scale-95 touch-manipulation pointer-events-auto ${
-              currentView === item.id ? 'text-indigo-400' : 'text-slate-500 lg:hover:text-slate-300'
+              currentView === item.id ? 'text-indigo-300' : 'text-slate-300 lg:hover:text-white'
             }`}
           >
             <div className={`transition-transform duration-300 pointer-events-none ${currentView === item.id ? 'scale-110' : ''}`}>
               {item.icon}
             </div>
-            <span className={`text-[8px] font-black uppercase tracking-[0.1em] transition-all pointer-events-none ${currentView === item.id ? 'opacity-100' : 'opacity-70'}`}>{item.label}</span>
+            <span className={`text-[8px] font-black uppercase tracking-[0.1em] transition-all pointer-events-none ${currentView === item.id ? 'opacity-100' : 'opacity-90'}`}>{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
                 <span className="absolute top-3 right-[20%] bg-rose-500 text-white text-[7px] font-black min-w-[1rem] h-4 px-1 rounded-full flex items-center justify-center shadow-md border border-slate-900 pointer-events-none">
                     {item.badge}

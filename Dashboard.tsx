@@ -561,7 +561,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
   };
 
   const flowItems = flowTab === 'EXPENSE' ? dashboardData.flows.expenses : dashboardData.flows.incomes;
-  const heroColor = (n: number) => n < 0 ? 'text-rose-300' : n > 0 ? 'text-emerald-300' : 'text-slate-200';
   const periodLabel = filter.timeRange === 'ALL' ? 'Todo' : filter.timeRange === 'YEAR' ? String(filter.referenceDate.getFullYear())
     : filter.timeRange === 'MONTH' ? `${months[filter.referenceDate.getMonth()]} ${filter.referenceDate.getFullYear()}` : `${filter.customStart} → ${filter.customEnd}`;
 
@@ -704,17 +703,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
             </div>
 
       {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) y ahorro del periodo */}
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-[2rem] p-6 shadow-xl space-y-4 lg:max-w-xl">
+      <div className="bg-white text-slate-900 rounded-[2.5rem] p-6 shadow-sm border border-slate-100 space-y-4 lg:max-w-xl">
         <button onClick={() => setShowBalanceDetail(true)} className="w-full text-left space-y-2 active:opacity-80 touch-manipulation">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Patrimonio Global</p>
-            <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Ver detalle ›</span>
+            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Ver detalle ›</span>
           </div>
-          <p className={`text-4xl font-black tracking-tight ${heroColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
+          <p className={`text-4xl font-black tracking-tight ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
         </button>
-        <div className="flex items-center justify-between bg-white/10 rounded-2xl px-4 py-3">
-          <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
-          <p className={`text-xl font-black tracking-tight ${heroColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
+        <div className="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
+          <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
+          <p className={`text-xl font-black tracking-tight ${getAmountColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
         </div>
       </div>
 
