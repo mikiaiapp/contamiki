@@ -1253,6 +1253,8 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
 
   const years = Array.from({ length: new Date().getFullYear() - 2015 + 5 }, (_, i) => 2015 + i);
   const months = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+  const periodLabel = filter.timeRange === 'ALL' ? 'Todo' : filter.timeRange === 'YEAR' ? String(filter.referenceDate.getFullYear())
+    : filter.timeRange === 'MONTH' ? `${months[filter.referenceDate.getMonth()]} ${filter.referenceDate.getFullYear()}` : `${filter.customStart} → ${filter.customEnd}`;
   const gridClasses = "grid grid-cols-[22px_24px_45px_1fr_1.2fr_12px_1fr_55px_0px_20px] sm:grid-cols-[24px_28px_65px_1fr_1.4fr_20px_1fr_65px_60px_25px] md:grid-cols-[26px_28px_75px_1fr_1.4fr_25px_1fr_75px_75px_30px] gap-1.5 sm:gap-2 md:gap-2 items-center";
 
   const pendingCategorizationCount = useMemo(() => {
@@ -1368,14 +1370,15 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
       {mode === 'FULL' && (
         <>
           <div className="space-y-6 md:space-y-10 pb-24 animate-in fade-in duration-500">
-            <div className="flex flex-col xl:flex-row justify-between xl:items-end gap-8 print:hidden">
-              <div className="space-y-4 text-center md:text-left w-full xl:w-auto">
-                <div className="flex items-center justify-center md:justify-start gap-6">
-                  <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-3xl shadow-sm border border-slate-100 p-1.5 shrink-0 overflow-hidden">
+            {/* CABECERA: igual que la del Resumen (logotipo, título y avisos; periodo; barra fija en el móvil; iconos de entrada) */}
+            <div className="flex items-center justify-between gap-3 print:hidden">
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="w-14 h-14 md:w-20 md:h-20 bg-white rounded-3xl shadow-sm border border-slate-100 p-1.5 shrink-0 overflow-hidden">
                     <img src={displayLogo} className="w-full h-full object-cover rounded-2xl" onError={(e) => e.currentTarget.src = "/contamiki.jpg"} />
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <h2 className="text-4xl md:text-6xl font-black text-slate-900 tracking-tighter">Diario.</h2>
+                </div>
+                <h2 className="text-3xl md:text-6xl font-black text-slate-900 tracking-tighter">Diario.</h2>
+              </div>
+              <div className="flex items-center justify-end flex-wrap gap-1.5">
                     {pendingCategorizationCount > 0 && (
                       <button
                         onClick={() => setFilterPendingOnly(!filterPendingOnly)}
@@ -1400,10 +1403,11 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                         <span className="hidden sm:inline text-xs font-bold">por revisar</span>
                       </button>
                     )}
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row items-center gap-3 justify-center md:justify-start">
-                  <div className="flex items-center gap-1">
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-3 justify-center md:justify-start print:hidden">
+                  <div className="hidden lg:flex items-center gap-1">
                     <button onClick={() => navigatePeriod('prev')} className="p-3 bg-white border border-slate-200 rounded-xl active:bg-slate-50 lg:hover:bg-slate-50 shadow-sm active:scale-90 transition-all"><ChevronLeft size={24} /></button>
                     <button onClick={() => navigatePeriod('next')} className="p-3 bg-white border border-slate-200 rounded-xl active:bg-slate-50 lg:hover:bg-slate-50 shadow-sm active:scale-90 transition-all"><ChevronRight size={24} /></button>
                   </div>
@@ -1433,7 +1437,15 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                       )}
                     </div>
                   </div>
-                  <div className="flex gap-2">
+            </div>
+
+            <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3 print:hidden">
+              <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={22} /></button>
+              <span className="text-base font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
+              <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={22} /></button>
+            </div>
+
+                  <div className="flex flex-wrap justify-center lg:justify-start gap-2 print:hidden">
                     <div className="relative">
                       <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm active:bg-amber-100 lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Heart size={20} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                       {showFavoritesList && (
@@ -1479,9 +1491,6 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                     </div>
                     <button onClick={(e) => { e.stopPropagation(); openEditor(); }} className="w-12 h-12 bg-slate-950 text-white rounded-xl shadow-lg active:bg-slate-800 lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Plus size={20} /></button>
                   </div>
-                </div>
-              </div>
-            </div>
 
             {activeFiltersChips.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 p-3 px-6 bg-white rounded-2xl border border-slate-100 shadow-sm mt-4">
