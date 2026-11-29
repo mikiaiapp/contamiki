@@ -1372,11 +1372,11 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
           <div className="space-y-6 md:space-y-10 pb-24 animate-in fade-in duration-500">
             {/* CABECERA: igual que la del Resumen (logotipo, título y avisos; periodo; barra fija en el móvil; iconos de entrada) */}
             <div className="flex items-center justify-between gap-3 print:hidden">
-              <div className="flex items-center gap-4 min-w-0">
-                <div className="w-14 h-14 md:w-20 md:h-20 bg-white rounded-3xl shadow-sm border border-slate-100 p-1.5 shrink-0 overflow-hidden">
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                <div className="w-10 h-10 md:w-20 md:h-20 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 p-1 md:p-1.5 shrink-0 overflow-hidden">
                     <img src={displayLogo} className="w-full h-full object-cover rounded-2xl" onError={(e) => e.currentTarget.src = "/contamiki.jpg"} />
                 </div>
-                <h2 className="text-3xl md:text-6xl font-black text-slate-900 tracking-tighter">Diario.</h2>
+                <h2 className="text-2xl md:text-6xl font-black text-slate-900 tracking-tighter">Diario.</h2>
               </div>
               <div className="flex items-center justify-end flex-wrap gap-1.5">
                     {pendingCategorizationCount > 0 && (
@@ -1411,15 +1411,15 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                     <button onClick={() => navigatePeriod('prev')} className="p-3 bg-white border border-slate-200 rounded-xl active:bg-slate-50 lg:hover:bg-slate-50 shadow-sm active:scale-90 transition-all"><ChevronLeft size={24} /></button>
                     <button onClick={() => navigatePeriod('next')} className="p-3 bg-white border border-slate-200 rounded-xl active:bg-slate-50 lg:hover:bg-slate-50 shadow-sm active:scale-90 transition-all"><ChevronRight size={24} /></button>
                   </div>
-                  <div className="bg-slate-100 p-2 rounded-2xl flex flex-wrap gap-1 shadow-inner border border-slate-200/50">
-                    <button onClick={() => onUpdateFilter({ ...filter, timeRange: 'ALL' })} className={`px-6 py-3 text-xs sm:text-sm font-black uppercase tracking-widest rounded-xl transition-all touch-action-manipulation ${filter.timeRange === 'ALL' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 active:text-slate-600 lg:hover:text-slate-600'}`}>Todo</button>
-                    <div className={`px-5 py-3 rounded-xl transition-all flex items-center ${filter.timeRange === 'YEAR' ? 'bg-white shadow-sm' : ''}`}>
+                  <div className="bg-slate-100 p-1.5 sm:p-2 rounded-2xl flex flex-wrap gap-0.5 sm:gap-1 shadow-inner border border-slate-200/50">
+                    <button onClick={() => onUpdateFilter({ ...filter, timeRange: 'ALL' })} className={`px-4 py-2 sm:px-6 sm:py-3 text-xs sm:text-sm font-black uppercase tracking-widest rounded-xl transition-all touch-action-manipulation ${filter.timeRange === 'ALL' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 active:text-slate-600 lg:hover:text-slate-600'}`}>Todo</button>
+                    <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center ${filter.timeRange === 'YEAR' ? 'bg-white shadow-sm' : ''}`}>
                       {filter.timeRange === 'YEAR' ? (<select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[60px]" value={filter.referenceDate.getFullYear()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setFullYear(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'YEAR', referenceDate: d }); }}>{years.map(y => <option key={y} value={y}>{y}</option>)}</select>) : (<button onClick={() => onUpdateFilter({ ...filter, timeRange: 'YEAR' })} className="px-2 text-xs sm:text-sm font-black uppercase tracking-widest text-slate-400 active:text-slate-600 lg:hover:text-slate-600">Año</button>)}
                     </div>
-                    <div className={`px-5 py-3 rounded-xl transition-all flex items-center gap-1 ${filter.timeRange === 'MONTH' ? 'bg-white shadow-sm' : ''}`}>
+                    <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center gap-1 ${filter.timeRange === 'MONTH' ? 'bg-white shadow-sm' : ''}`}>
                       {filter.timeRange === 'MONTH' ? (<div className="flex items-center gap-2"><select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[80px]" value={filter.referenceDate.getMonth()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setMonth(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'MONTH', referenceDate: d }); }}>{months.map((m, i) => <option key={i} value={i}>{m}</option>)}</select><span className="text-slate-300 text-xs font-black">/</span><select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[70px]" value={filter.referenceDate.getFullYear()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setFullYear(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'MONTH', referenceDate: d }); }}>{years.map(y => <option key={y} value={y}>{y}</option>)}</select></div>) : (<button onClick={() => onUpdateFilter({ ...filter, timeRange: 'MONTH' })} className="px-2 text-xs sm:text-sm font-black uppercase tracking-widest text-slate-400 active:text-slate-600 lg:hover:text-slate-600">Mes</button>)}
                     </div>
-                    <div className={`px-5 py-3 rounded-xl transition-all flex items-center gap-2 ${filter.timeRange === 'CUSTOM' ? 'bg-white shadow-sm' : ''}`}>
+                    <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center gap-2 ${filter.timeRange === 'CUSTOM' ? 'bg-white shadow-sm' : ''}`}>
                       {filter.timeRange === 'CUSTOM' ? (
                         <div className="flex flex-col sm:flex-row items-center gap-2">
                           <div className="flex items-center gap-2">
@@ -1439,15 +1439,15 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                   </div>
             </div>
 
-            <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3 print:hidden">
-              <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={22} /></button>
+            <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3 print:hidden">
+              <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={18} /></button>
               <span className="text-base font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
-              <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={22} /></button>
+              <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={18} /></button>
             </div>
 
                   <div className="flex flex-wrap justify-center lg:justify-start gap-2 print:hidden">
                     <div className="relative">
-                      <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm active:bg-amber-100 lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Heart size={20} fill={showFavoritesList ? "currentColor" : "none"} /></button>
+                      <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-10 h-10 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm active:bg-amber-100 lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Heart size={18} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                       {showFavoritesList && (
                         <>
                           <div className="fixed inset-0 z-10 bg-transparent cursor-pointer" onClick={() => setShowFavoritesList(false)}></div>
@@ -1469,12 +1469,12 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                     </div>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleOpenBankSync(); }}
-                      className="w-12 h-12 bg-sky-50 text-sky-600 border border-sky-100 rounded-xl shadow-sm active:bg-sky-100 lg:hover:bg-sky-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"
+                      className="w-10 h-10 bg-sky-50 text-sky-600 border border-sky-100 rounded-xl shadow-sm active:bg-sky-100 lg:hover:bg-sky-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"
                       title="Sincronización Bancaria Automática (Open Banking)"
                     >
-                      <Building2 size={20} />
+                      <Building2 size={18} />
                     </button>
-                    <button onClick={(e) => { e.stopPropagation(); setImportAccount(data.accounts[0]?.id || ''); setImportStep(1); setIsImportModalOpen(true); }} className="w-12 h-12 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm active:bg-indigo-100 lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Bot size={20} /></button>
+                    <button onClick={(e) => { e.stopPropagation(); setImportAccount(data.accounts[0]?.id || ''); setImportStep(1); setIsImportModalOpen(true); }} className="w-10 h-10 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm active:bg-indigo-100 lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Bot size={18} /></button>
                     <div className="flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
                       <button onClick={(e) => { e.stopPropagation(); handleExportExcel(); }} className="w-10 h-10 bg-white text-emerald-600 rounded-lg shadow-sm active:bg-emerald-50 lg:hover:bg-emerald-50 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation">
                         <div className="relative">
@@ -1489,7 +1489,7 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                         </div>
                       </button>
                     </div>
-                    <button onClick={(e) => { e.stopPropagation(); openEditor(); }} className="w-12 h-12 bg-slate-950 text-white rounded-xl shadow-lg active:bg-slate-800 lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Plus size={20} /></button>
+                    <button onClick={(e) => { e.stopPropagation(); openEditor(); }} className="w-10 h-10 bg-slate-950 text-white rounded-xl shadow-lg active:bg-slate-800 lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Plus size={18} /></button>
                   </div>
 
             {activeFiltersChips.length > 0 && (

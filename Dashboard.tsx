@@ -565,14 +565,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
     : filter.timeRange === 'MONTH' ? `${months[filter.referenceDate.getMonth()]} ${filter.referenceDate.getFullYear()}` : `${filter.customStart} → ${filter.customEnd}`;
 
   return (
-    <div className="space-y-6 md:space-y-8 pb-10">
+    <div className="space-y-3 md:space-y-8 pb-10">
       {/* CABECERA: logotipo, título y avisos */}
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-4 min-w-0">
-          <div className="w-14 h-14 md:w-20 md:h-20 bg-white rounded-3xl shadow-sm border border-slate-100 p-1.5 shrink-0 overflow-hidden">
+        <div className="flex items-center gap-3 md:gap-4 min-w-0">
+          <div className="w-12 h-12 md:w-20 md:h-20 bg-white rounded-2xl md:rounded-3xl shadow-sm border border-slate-100 p-1 md:p-1.5 shrink-0 overflow-hidden">
               <img src={displayLogo} className="w-full h-full object-cover rounded-2xl" onError={(e) => e.currentTarget.src = "/contamiki.jpg"} />
           </div>
-          <h2 className="text-3xl md:text-6xl font-black text-slate-900 tracking-tighter">Resumen.</h2>
+          <h2 className="text-2xl md:text-6xl font-black text-slate-900 tracking-tighter">Resumen.</h2>
         </div>
         <div className="flex items-center justify-end flex-wrap gap-1.5">
           {pendingRecurrents.length > 0 && (
@@ -600,17 +600,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               <button onClick={() => navigatePeriod('next')} className="p-3 bg-white border border-slate-200 rounded-xl lg:hover:bg-slate-50 shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={24} /></button>
             </div>
 
-            <div className="bg-slate-100 p-2 rounded-2xl flex flex-wrap gap-1 shadow-inner border border-slate-200/50">
+            <div className="bg-slate-100 p-1.5 sm:p-2 rounded-2xl flex flex-wrap gap-0.5 sm:gap-1 shadow-inner border border-slate-200/50">
               {/* TODO */}
               <button
                 onClick={() => onUpdateFilter({ ...filter, timeRange: 'ALL' })}
-                className={`px-6 py-3 text-xs sm:text-sm font-black uppercase tracking-widest rounded-xl transition-all active:scale-95 touch-manipulation ${filter.timeRange === 'ALL' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 active:text-slate-600 lg:hover:text-slate-600'}`}
+                className={`px-4 py-2 sm:px-6 sm:py-3 text-xs sm:text-sm font-black uppercase tracking-widest rounded-xl transition-all active:scale-95 touch-manipulation ${filter.timeRange === 'ALL' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 active:text-slate-600 lg:hover:text-slate-600'}`}
               >
                 Todo
               </button>
 
               {/* AÑO */}
-              <div className={`px-5 py-3 rounded-xl transition-all flex items-center ${filter.timeRange === 'YEAR' ? 'bg-white shadow-sm' : ''}`}>
+              <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center ${filter.timeRange === 'YEAR' ? 'bg-white shadow-sm' : ''}`}>
                 {filter.timeRange === 'YEAR' ? (
                   <select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[60px]" value={filter.referenceDate.getFullYear()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setFullYear(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'YEAR', referenceDate: d }); }}>
                     {years.map(y => <option key={y} value={y}>{y}</option>)}
@@ -621,7 +621,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               </div>
 
               {/* MES */}
-              <div className={`px-5 py-3 rounded-xl transition-all flex items-center gap-1 ${filter.timeRange === 'MONTH' ? 'bg-white shadow-sm' : ''}`}>
+              <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center gap-1 ${filter.timeRange === 'MONTH' ? 'bg-white shadow-sm' : ''}`}>
                 {filter.timeRange === 'MONTH' ? (
                   <div className="flex items-center gap-2">
                     <select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[80px]" value={filter.referenceDate.getMonth()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setMonth(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'MONTH', referenceDate: d }); }}>
@@ -638,7 +638,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               </div>
 
               {/* PERSONALIZADO */}
-              <div className={`px-5 py-3 rounded-xl transition-all flex items-center gap-2 ${filter.timeRange === 'CUSTOM' ? 'bg-white shadow-sm' : ''}`}>
+              <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center gap-2 ${filter.timeRange === 'CUSTOM' ? 'bg-white shadow-sm' : ''}`}>
                 {filter.timeRange === 'CUSTOM' ? (
                   <div className="flex flex-col sm:flex-row items-center gap-2">
                     <div className="flex items-center gap-2">
@@ -660,16 +660,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
       </div>
 
       {/* Barra fija en el móvil: periodo anterior / siguiente */}
-      <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3">
-        <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={22} /></button>
+      <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3">
+        <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={20} /></button>
         <span className="text-base font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
-        <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-2.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={22} /></button>
+        <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={20} /></button>
       </div>
 
       {/* ENTRADA DE MOVIMIENTOS: plantillas, banco, importar y nuevo (justo encima de la tarjeta principal) */}
             <div className="flex justify-center lg:justify-start gap-2">
               <div className="relative">
-                <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-12 h-12 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Heart size={20} fill={showFavoritesList ? "currentColor" : "none"} /></button>
+                <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-10 h-10 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Heart size={18} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                 {showFavoritesList && (
                   <>
                     <div className="fixed inset-0 z-10 bg-slate-900/20 backdrop-blur-[1px] md:bg-transparent md:backdrop-blur-none" onClick={() => setShowFavoritesList(false)}></div>
@@ -693,54 +693,54 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               </div>
               <button
                 onClick={(e) => { e.stopPropagation(); handleOpenBankSync(); }}
-                className="w-12 h-12 bg-sky-50 text-sky-600 border border-sky-100 rounded-xl shadow-sm active:bg-sky-100 lg:hover:bg-sky-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"
+                className="w-10 h-10 bg-sky-50 text-sky-600 border border-sky-100 rounded-xl shadow-sm active:bg-sky-100 lg:hover:bg-sky-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"
                 title="Sincronización Bancaria Automática (Open Banking)"
               >
-                <Building2 size={20} />
+                <Building2 size={18} />
               </button>
-              <button onClick={() => onNavigateToTransactions({ action: 'IMPORT' })} className="w-12 h-12 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Bot size={20} /></button>
-              <button onClick={() => onNavigateToTransactions({ action: 'NEW' })} className="w-12 h-12 bg-slate-950 text-white rounded-xl shadow-lg lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Plus size={20} /></button>
+              <button onClick={() => onNavigateToTransactions({ action: 'IMPORT' })} className="w-10 h-10 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Bot size={18} /></button>
+              <button onClick={() => onNavigateToTransactions({ action: 'NEW' })} className="w-10 h-10 bg-slate-950 text-white rounded-xl shadow-lg lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Plus size={18} /></button>
             </div>
 
       {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) y ahorro del periodo */}
-      <div className="bg-white text-slate-900 rounded-[2.5rem] p-6 shadow-sm border border-slate-100 space-y-4 lg:max-w-xl">
+      <div className="bg-white text-slate-900 rounded-[2rem] p-4 shadow-sm border border-slate-100 space-y-2.5 lg:max-w-xl">
         <button onClick={() => setShowBalanceDetail(true)} className="w-full text-left space-y-2 active:opacity-80 touch-manipulation">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Patrimonio Global</p>
             <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Ver detalle ›</span>
           </div>
-          <p className={`text-4xl font-black tracking-tight ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
+          <p className={`text-3xl font-black tracking-tight ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
         </button>
-        <div className="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3">
+        <div className="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-2xl px-3 py-2">
           <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
-          <p className={`text-xl font-black tracking-tight ${getAmountColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
+          <p className={`text-lg font-black tracking-tight ${getAmountColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
         </div>
       </div>
 
       {/* GASTOS / INGRESOS: una sola lista por pestañas */}
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-1.5 bg-slate-200/60 p-1 rounded-[1.25rem] lg:max-w-xl">
-          <button onClick={() => setFlowTab('EXPENSE')} className={`p-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'EXPENSE' ? 'bg-white shadow-sm' : ''}`}>
+      <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-1 bg-slate-200/60 p-1 rounded-[1.25rem] lg:max-w-xl">
+          <button onClick={() => setFlowTab('EXPENSE')} className={`p-2 px-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'EXPENSE' ? 'bg-white shadow-sm' : ''}`}>
             <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]"><ArrowDownCircle size={14} className="text-rose-500" />Gastos</span>
-            <span className={`block text-lg font-black tracking-tight mt-0.5 ${getAmountColor(dashboardData.stats.expense)}`}>{formatCurrency(dashboardData.stats.expense)}</span>
+            <span className={`block text-base font-black tracking-tight ${getAmountColor(dashboardData.stats.expense)}`}>{formatCurrency(dashboardData.stats.expense)}</span>
           </button>
-          <button onClick={() => setFlowTab('INCOME')} className={`p-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'INCOME' ? 'bg-white shadow-sm' : ''}`}>
+          <button onClick={() => setFlowTab('INCOME')} className={`p-2 px-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'INCOME' ? 'bg-white shadow-sm' : ''}`}>
             <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]"><ArrowUpCircle size={14} className="text-emerald-500" />Ingresos</span>
-            <span className={`block text-lg font-black tracking-tight mt-0.5 ${getAmountColor(dashboardData.stats.income)}`}>{formatCurrency(dashboardData.stats.income)}</span>
+            <span className={`block text-base font-black tracking-tight ${getAmountColor(dashboardData.stats.income)}`}>{formatCurrency(dashboardData.stats.income)}</span>
           </button>
         </div>
 
-        <div className="flex justify-end">
+        <div className="flex justify-end -my-1">
           <button onClick={() => setExpandedFamilies(expandedFamilies.size > 0 ? new Set() : new Set(flowItems.map(i => i.family.id)))} className="text-[10px] font-black text-indigo-600 uppercase tracking-widest px-2 py-1 active:opacity-60 touch-manipulation">{expandedFamilies.size > 0 ? 'Cerrar todo' : 'Abrir todo'}</button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5 md:gap-4 items-start">
           {flowItems.map(item => {
             const isOpen = expandedFamilies.has(item.family.id);
             const isIncome = flowTab === 'INCOME';
             return (
               <div key={item.family.id} className={`bg-white rounded-[1.75rem] border border-slate-100 shadow-sm overflow-hidden ${item.total === 0 ? 'opacity-60' : ''}`}>
-                <button onClick={() => { const s = new Set(expandedFamilies); if (s.has(item.family.id)) s.delete(item.family.id); else s.add(item.family.id); setExpandedFamilies(s); }} className="w-full flex items-center gap-3 p-4 text-left active:bg-slate-50 touch-manipulation">
+                <button onClick={() => { const s = new Set(expandedFamilies); if (s.has(item.family.id)) s.delete(item.family.id); else s.add(item.family.id); setExpandedFamilies(s); }} className="w-full flex items-center gap-3 p-3 text-left active:bg-slate-50 touch-manipulation">
                   <div className={`${isIncome ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100'} w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0`}>
                     {renderIcon(item.family.icon, "w-7 h-7")}
                   </div>
@@ -749,9 +749,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
                   <ChevronRight size={18} className={`text-slate-300 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-2 space-y-1 border-t border-slate-50">
+                  <div className="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-50">
                     {item.categories.map(cat => (
-                      <div key={cat.category.id} onClick={() => setSelectedCategoryAction(cat.category)} className={`flex items-center justify-between py-2 px-3 -mx-2 rounded-xl ${isIncome ? 'lg:hover:bg-emerald-50' : 'lg:hover:bg-rose-50'} active:bg-slate-50 cursor-pointer group transition-colors`}>
+                      <div key={cat.category.id} onClick={() => setSelectedCategoryAction(cat.category)} className={`flex items-center justify-between py-1.5 px-3 -mx-2 rounded-xl ${isIncome ? 'lg:hover:bg-emerald-50' : 'lg:hover:bg-rose-50'} active:bg-slate-50 cursor-pointer group transition-colors`}>
                         <div className="flex items-center gap-3 overflow-hidden">
                           <span className="text-lg lg:group-hover:scale-110 transition-transform">{renderIcon(cat.category.icon, "w-5 h-5")}</span>
                           <span className="text-sm font-bold text-slate-600 truncate">{cat.category.name}</span>
