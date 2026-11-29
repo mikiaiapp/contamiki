@@ -669,8 +669,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
         <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={20} /></button>
       </div>
 
-      {/* ENTRADA DE MOVIMIENTOS: plantillas, banco, importar y nuevo (justo encima de la tarjeta principal) */}
-            <div className="flex justify-center lg:justify-start gap-2">
+      {/* PATRIMONIO GLOBAL (abre el desglose) junto a los iconos de entrada de movimientos */}
+      <div className="flex items-stretch gap-2 lg:max-w-xl">
+        <button onClick={() => setShowBalanceDetail(true)} title="Ver detalle del patrimonio" className="flex-1 min-w-0 min-h-[2.5rem] bg-white border border-slate-100 rounded-2xl px-3 py-1.5 text-left shadow-sm active:bg-slate-50 touch-manipulation">
+          <span className="flex items-center justify-between gap-1 text-[9px] font-black text-slate-400 uppercase tracking-[0.12em]"><span className="truncate">Patrimonio global</span><ChevronRight size={12} className="text-indigo-500 shrink-0" /></span>
+          <span className={`block text-sm font-black tracking-tight whitespace-nowrap ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</span>
+        </button>
+        <div className="flex shrink-0 gap-2">
               <div className="relative">
                 <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-10 h-10 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Heart size={18} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                 {showFavoritesList && (
@@ -704,16 +709,6 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               <button onClick={() => onNavigateToTransactions({ action: 'IMPORT' })} className="w-10 h-10 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Bot size={18} /></button>
               <button onClick={() => onNavigateToTransactions({ action: 'NEW' })} className="w-10 h-10 bg-slate-950 text-white rounded-xl shadow-lg lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Plus size={18} /></button>
             </div>
-
-      {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) */}
-      <div className="bg-white text-slate-900 rounded-[2rem] p-4 shadow-sm border border-slate-100 space-y-1.5 lg:max-w-xl">
-        <button onClick={() => setShowBalanceDetail(true)} className="w-full text-left space-y-2 active:opacity-80 touch-manipulation">
-          <div className="flex items-center justify-between">
-            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Patrimonio Global</p>
-            <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">Ver detalle ›</span>
-          </div>
-          <p className={`text-3xl font-black tracking-tight ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
-        </button>
       </div>
 
       {/* INGRESOS · GASTOS · AHORRO: los dos primeros son pestañas de una sola lista */}
@@ -748,7 +743,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
                     {renderIcon(item.family.icon, "w-7 h-7")}
                   </div>
                   <span className="flex-1 min-w-0 text-sm font-black text-slate-800 uppercase tracking-tight truncate">{item.family.name}</span>
-                  <span className={`text-lg font-black ${getAmountColor(item.total)}`}>{formatCurrency(item.total)}</span>
+                  <span className={`text-sm font-black ${getAmountColor(item.total)}`}>{formatCurrency(item.total)}</span>
                   <ChevronRight size={18} className={`text-slate-300 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
                 </button>
                 {isOpen && (
