@@ -1448,7 +1448,9 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
               <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={18} /></button>
             </div>
 
-                  <div className="flex flex-wrap justify-center lg:justify-start gap-2 print:hidden">
+                  <div className="flex items-center justify-between gap-2 print:hidden">
+                    {/* Entrada de apuntes (a la izquierda, como en el Resumen) */}
+                    <div className="flex gap-2">
                     <div className="relative">
                       <button onClick={(e) => { e.stopPropagation(); setShowFavoritesList(!showFavoritesList); }} className="w-10 h-10 bg-amber-50 text-amber-600 border border-amber-100 rounded-xl shadow-sm active:bg-amber-100 lg:hover:bg-amber-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Heart size={18} fill={showFavoritesList ? "currentColor" : "none"} /></button>
                       {showFavoritesList && (
@@ -1478,6 +1480,9 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                       <Building2 size={18} />
                     </button>
                     <button onClick={(e) => { e.stopPropagation(); setImportAccount(data.accounts[0]?.id || ''); setImportStep(1); setIsImportModalOpen(true); }} className="w-10 h-10 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-xl shadow-sm active:bg-indigo-100 lg:hover:bg-indigo-100 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Bot size={18} /></button>
+                    <button onClick={(e) => { e.stopPropagation(); openEditor(); }} className="w-10 h-10 bg-slate-950 text-white rounded-xl shadow-lg active:bg-slate-800 lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Plus size={18} /></button>
+                    </div>
+                    {/* Informes (a la derecha) */}
                     <div className="flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
                       <button onClick={(e) => { e.stopPropagation(); handleExportExcel(); }} className="w-10 h-10 bg-white text-emerald-600 rounded-lg shadow-sm active:bg-emerald-50 lg:hover:bg-emerald-50 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation">
                         <div className="relative">
@@ -1492,7 +1497,6 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                         </div>
                       </button>
                     </div>
-                    <button onClick={(e) => { e.stopPropagation(); openEditor(); }} className="w-10 h-10 bg-slate-950 text-white rounded-xl shadow-lg active:bg-slate-800 lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-action-manipulation"><Plus size={18} /></button>
                   </div>
 
             {activeFiltersChips.length > 0 && (
