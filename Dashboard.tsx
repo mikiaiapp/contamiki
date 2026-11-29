@@ -26,6 +26,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
   const [showBalanceDetail, setShowBalanceDetail] = useState(false);
   const [showRecurrentsModal, setShowRecurrentsModal] = useState(false);
   const [showFavoritesList, setShowFavoritesList] = useState(false);
+  const [showPeriodPicker, setShowPeriodPicker] = useState(false);
   const [flowTab, setFlowTab] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
   const [expandedFamilies, setExpandedFamilies] = useState<Set<string>>(new Set());
 
@@ -612,18 +613,19 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               {/* AÑO */}
               <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center ${filter.timeRange === 'YEAR' ? 'bg-white shadow-sm' : ''}`}>
                 {filter.timeRange === 'YEAR' ? (
-                  <select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[60px]" value={filter.referenceDate.getFullYear()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setFullYear(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'YEAR', referenceDate: d }); }}>
+                  <select className={`${showPeriodPicker ? '' : 'hidden lg:block'} bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[60px]`} value={filter.referenceDate.getFullYear()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setFullYear(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'YEAR', referenceDate: d }); }}>
                     {years.map(y => <option key={y} value={y}>{y}</option>)}
                   </select>
                 ) : (
                   <button onClick={() => onUpdateFilter({ ...filter, timeRange: 'YEAR' })} className="px-2 text-xs sm:text-sm font-black uppercase tracking-widest text-slate-400 active:text-slate-600 lg:hover:text-slate-600 active:scale-95 touch-manipulation">Año</button>
                 )}
+{filter.timeRange === 'YEAR' && (<span className={`${showPeriodPicker ? 'hidden' : 'lg:hidden'} px-2 text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest`}>Año</span>)}
               </div>
 
               {/* MES */}
               <div className={`px-3 py-2 sm:px-5 sm:py-3 rounded-xl transition-all flex items-center gap-1 ${filter.timeRange === 'MONTH' ? 'bg-white shadow-sm' : ''}`}>
                 {filter.timeRange === 'MONTH' ? (
-                  <div className="flex items-center gap-2">
+                  <div className={`${showPeriodPicker ? 'flex' : 'hidden lg:flex'} items-center gap-2`}>
                     <select className="bg-transparent text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest outline-none cursor-pointer py-1 min-w-[80px]" value={filter.referenceDate.getMonth()} onChange={(e) => { const d = new Date(filter.referenceDate); d.setMonth(parseInt(e.target.value)); onUpdateFilter({ ...filter, timeRange: 'MONTH', referenceDate: d }); }}>
                       {months.map((m, i) => <option key={i} value={i}>{m}</option>)}
                     </select>
@@ -635,6 +637,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
                 ) : (
                   <button onClick={() => onUpdateFilter({ ...filter, timeRange: 'MONTH' })} className="px-2 text-xs sm:text-sm font-black uppercase tracking-widest text-slate-400 active:text-slate-600 lg:hover:text-slate-600 active:scale-95 touch-manipulation">Mes</button>
                 )}
+{filter.timeRange === 'MONTH' && (<span className={`${showPeriodPicker ? 'hidden' : 'lg:hidden'} px-2 text-xs sm:text-sm font-black text-indigo-600 uppercase tracking-widest`}>Mes</span>)}
               </div>
 
               {/* PERSONALIZADO */}
@@ -662,7 +665,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
       {/* Barra fija en el móvil: periodo anterior / siguiente */}
       <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-1.5 bg-slate-50/95 backdrop-blur border-b border-slate-200/70 flex items-center justify-between gap-3">
         <button onClick={() => navigatePeriod('prev')} aria-label="Periodo anterior" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronLeft size={20} /></button>
-        <span className="text-base font-black text-indigo-600 uppercase tracking-widest text-center truncate">{periodLabel}</span>
+        <button onClick={() => setShowPeriodPicker(!showPeriodPicker)} aria-label="Elegir mes y año" className="flex-1 min-w-0 text-base font-black text-indigo-600 uppercase tracking-widest text-center truncate active:opacity-60 touch-manipulation">{periodLabel}</button>
         <button onClick={() => navigatePeriod('next')} aria-label="Periodo siguiente" className="p-1.5 bg-white border border-slate-200 rounded-xl shadow-sm active:bg-slate-100 active:scale-90 transition-all touch-manipulation"><ChevronRight size={20} /></button>
       </div>
 
@@ -702,8 +705,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
               <button onClick={() => onNavigateToTransactions({ action: 'NEW' })} className="w-10 h-10 bg-slate-950 text-white rounded-xl shadow-lg lg:hover:bg-slate-800 flex items-center justify-center transition-all active:scale-95 touch-manipulation"><Plus size={18} /></button>
             </div>
 
-      {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) y ahorro del periodo */}
-      <div className="bg-white text-slate-900 rounded-[2rem] p-4 shadow-sm border border-slate-100 space-y-2.5 lg:max-w-xl">
+      {/* TARJETA PRINCIPAL: patrimonio global (abre el desglose) */}
+      <div className="bg-white text-slate-900 rounded-[2rem] p-4 shadow-sm border border-slate-100 space-y-1.5 lg:max-w-xl">
         <button onClick={() => setShowBalanceDetail(true)} className="w-full text-left space-y-2 active:opacity-80 touch-manipulation">
           <div className="flex items-center justify-between">
             <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Patrimonio Global</p>
@@ -711,23 +714,23 @@ export const Dashboard: React.FC<DashboardProps> = ({ data, onAddTransaction, on
           </div>
           <p className={`text-3xl font-black tracking-tight ${getAmountColor(dashboardData.stats.balance)}`}>{formatCurrency(dashboardData.stats.balance)}</p>
         </button>
-        <div className="flex items-center justify-between bg-slate-50 border border-slate-100 rounded-2xl px-3 py-2">
-          <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Ahorro del Periodo</p>
-          <p className={`text-lg font-black tracking-tight ${getAmountColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</p>
-        </div>
       </div>
 
-      {/* GASTOS / INGRESOS: una sola lista por pestañas */}
+      {/* INGRESOS · GASTOS · AHORRO: los dos primeros son pestañas de una sola lista */}
       <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-1 bg-slate-200/60 p-1 rounded-[1.25rem] lg:max-w-xl">
-          <button onClick={() => setFlowTab('EXPENSE')} className={`p-2 px-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'EXPENSE' ? 'bg-white shadow-sm' : ''}`}>
-            <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]"><ArrowDownCircle size={14} className="text-rose-500" />Gastos</span>
-            <span className={`block text-base font-black tracking-tight ${getAmountColor(dashboardData.stats.expense)}`}>{formatCurrency(dashboardData.stats.expense)}</span>
+        <div className="grid grid-cols-3 gap-1 bg-slate-200/60 p-1 rounded-[1.25rem] lg:max-w-xl">
+          <button onClick={() => setFlowTab('INCOME')} className={`p-2 rounded-2xl text-left transition-all touch-manipulation min-w-0 ${flowTab === 'INCOME' ? 'bg-white shadow-sm' : ''}`}>
+            <span className="flex items-center gap-1 text-[9px] font-black text-slate-400 uppercase tracking-[0.12em]"><ArrowUpCircle size={13} className="text-emerald-500 shrink-0" />Ingresos</span>
+            <span className={`block text-sm font-black tracking-tight whitespace-nowrap ${getAmountColor(dashboardData.stats.income)}`}>{formatCurrency(dashboardData.stats.income)}</span>
           </button>
-          <button onClick={() => setFlowTab('INCOME')} className={`p-2 px-3 rounded-2xl text-left transition-all touch-manipulation ${flowTab === 'INCOME' ? 'bg-white shadow-sm' : ''}`}>
-            <span className="flex items-center gap-1.5 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em]"><ArrowUpCircle size={14} className="text-emerald-500" />Ingresos</span>
-            <span className={`block text-base font-black tracking-tight ${getAmountColor(dashboardData.stats.income)}`}>{formatCurrency(dashboardData.stats.income)}</span>
+          <button onClick={() => setFlowTab('EXPENSE')} className={`p-2 rounded-2xl text-left transition-all touch-manipulation min-w-0 ${flowTab === 'EXPENSE' ? 'bg-white shadow-sm' : ''}`}>
+            <span className="flex items-center gap-1 text-[9px] font-black text-slate-400 uppercase tracking-[0.12em]"><ArrowDownCircle size={13} className="text-rose-500 shrink-0" />Gastos</span>
+            <span className={`block text-sm font-black tracking-tight whitespace-nowrap ${getAmountColor(dashboardData.stats.expense)}`}>{formatCurrency(dashboardData.stats.expense)}</span>
           </button>
+          <div className="p-2 rounded-2xl min-w-0" title="Ahorro del periodo">
+            <span className="flex items-center gap-1 text-[9px] font-black text-slate-400 uppercase tracking-[0.12em]"><Scale size={13} className={dashboardData.stats.periodBalance < 0 ? 'text-rose-500 shrink-0' : 'text-emerald-500 shrink-0'} />Ahorro<span className="sr-only"> del periodo</span></span>
+            <span className={`block text-sm font-black tracking-tight whitespace-nowrap ${getAmountColor(dashboardData.stats.periodBalance)}`}>{formatCurrency(dashboardData.stats.periodBalance)}</span>
+          </div>
         </div>
 
         <div className="flex justify-end -my-1">
