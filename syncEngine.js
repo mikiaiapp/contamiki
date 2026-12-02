@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { bankDatesOf, findMovedExisting, findExistingTransfer, findTransferCounterpart, convertToTransfer } from './syncMatching.js';
 
 // Descripción de un movimiento bancario (Enable Banking / ASPSP)
 function extractBankDescription(bTx) {
@@ -410,6 +411,7 @@ export class SyncEngine {
             }
         }
 
+        const cuentasMapeadas = mappedAccounts; // todas las del usuario: un traspaso puede ser con una cuenta que hoy no se sincroniza
         // Si se especifican cuentas concretas, filtrar solo por esos UIDs
         if (Array.isArray(accountUids) && accountUids.length > 0) {
             mappedAccounts = mappedAccounts.filter(acc => accountUids.includes(acc.uid));
@@ -423,6 +425,8 @@ export class SyncEngine {
         let totalNewTxs = 0;
         const categorizedTxsSummary = [];
         const pendingTxsSummary = [];
+        const datesFixed = [];       // movimientos reconocidos aunque el banco haya cambiado su fecha: no se duplican
+        const transfersDetected = []; // movimientos entre cuentas propias convertidos en un único traspaso
         const signMismatches = [];   // movimientos ya importados pero con el signo/tipo contrario al que da el banco: no se duplican, se avisan para revisar
         const balanceReconciliations = [];
 
@@ -518,6 +522,26 @@ export class SyncEngine {
                 }
             }
 
+            // PASO 1b: el mismo movimiento con otra fecha (fecha de operación / fecha valor / contabilización). Un apunte de banco de esta cuenta
+            // que el banco ya no devuelve y que coincide en importe y concepto con un movimiento sin casar es ese mismo movimiento: no se duplica.
+            const obsoletos = existingTxs.filter(t => t.isFromBankSync && t.accountId === mapped.mappedAccountId && (t.type === 'EXPENSE' || t.type === 'INCOME') && !matchedExistingIds.has(t.id) && t.date >= dateFrom);
+            for (const bTx of bankTxs) {
+                if (bTx._matchedExistingId || obsoletos.length === 0) continue;
+                const fechas = bankDatesOf(bTx, bTx.booking_date || bTx.value_date || today);
+                const absAmt = Math.abs(parseFloat(bTx.transaction_amount?.amount || bTx.amount || 0));
+                const isDebit = bTx.credit_debit_indicator === 'DBIT' || bTx.amount < 0;
+                const movido = findMovedExisting({ fechas, absAmt, isDebit, concepto: cleanText(extractBankDescription(bTx)), candidatos: obsoletos.filter(t => !matchedExistingIds.has(t.id)) });
+                if (movido) {
+                    matchedExistingIds.add(movido.id);
+                    bTx._matchedExistingId = movido.id;
+                    const ref = bankRefOf(bTx);
+                    if (ref) movido.bankRef = ref;
+                    movido.bankDates = fechas;
+                    datesFixed.push({ date: movido.date, bankDates: fechas, amount: movido.amount, desc: movido.description });
+                    console.log(`[SYNC] Movimiento ya importado con otra fecha (${movido.date} → ${fechas.join('/')}): ${movido.description} ${movido.amount}`);
+                }
+            }
+
             for (const bTx of bankTxs) {
                 if (bTx._matchedExistingId) continue; // ya casada exactamente por fecha e importe
 
@@ -564,6 +588,25 @@ export class SyncEngine {
                     continue;
                 }
 
+                // PASO 3: traspaso entre cuentas propias (mismo importe, signo contrario, otra cuenta sincronizada, fecha cercana): un solo apunte
+                {
+                    const fechas = bankDatesOf(bTx, bookingDate);
+                    const yaTraspaso = findExistingTransfer({ fechas, absAmt, isDebit, accountId: mapped.mappedAccountId, candidatos: existingTxs.filter(t => !matchedExistingIds.has(t.id)) });
+                    if (yaTraspaso) { matchedExistingIds.add(yaTraspaso.id); continue; }
+                    const otras = new Set(cuentasMapeadas.filter(a => a.mappedBookId === mapped.mappedBookId && a.mappedAccountId !== mapped.mappedAccountId).map(a => a.mappedAccountId));
+                    const { match: otroLado, ambiguo } = findTransferCounterpart({ fechas, absAmt, isDebit, otrasCuentas: otras, candidatos: existingTxs });
+                    if (otroLado) {
+                        const origen = isDebit ? mapped.mappedAccountId : otroLado.accountId;
+                        const destino = isDebit ? otroLado.accountId : mapped.mappedAccountId;
+                        const catTraspaso = (categories.find(c => cleanText(c.name) === 'traspasoentrecuentas') || {}).id || '';
+                        convertToTransfer(otroLado, origen, destino, catTraspaso);
+                        transfersDetected.push({ date: otroLado.date, amount: absAmt, desc: otroLado.description, origenId: origen, destinoId: destino });
+                        console.log(`[SYNC] Traspaso entre cuentas detectado: ${absAmt} € ${origen} → ${destino} (${otroLado.description})`);
+                        continue;
+                    }
+                    if (ambiguo) console.log(`[SYNC] Posible traspaso de ${absAmt} € con varias coincidencias: se importa como ${txType === 'EXPENSE' ? 'gasto' : 'ingreso'} para revisar`);
+                }
+
                 // Categorización automática por aprendizaje histórico
                     const suggestion = this.findCategorySuggestion(desc, txType, existingTxs, categories, families);
                     const hasCategory = Boolean(suggestion.categoryId);
@@ -582,7 +625,8 @@ export class SyncEngine {
                         isPendingCategorization: !hasCategory,
                         isReviewed: false,
                         isFromBankSync: true,
-                        ...(bankRefOf(bTx) ? { bankRef: bankRefOf(bTx) } : {})
+                        ...(bankRefOf(bTx) ? { bankRef: bankRefOf(bTx) } : {}),
+                        bankDates: bankDatesOf(bTx, bookingDate)
                     };
 
                     existingTxs.push(newTx);
@@ -712,7 +756,7 @@ export class SyncEngine {
 
         // 4. Enviar notificación multicanal si hubo actividad o cuadre de saldos
         const hasDifferences = balanceReconciliations.some(r => r.bankBalance !== null && !r.isCuadrado);
-        const shouldNotify = totalNewTxs > 0 || totalMatched > 0 || totalPending > 0 || hasDifferences || signMismatches.length > 0 || isScheduled;
+        const shouldNotify = totalNewTxs > 0 || transfersDetected.length > 0 || datesFixed.length > 0 || totalMatched > 0 || totalPending > 0 || hasDifferences || signMismatches.length > 0 || isScheduled;
 
         if (shouldNotify) {
             const lines = [];
@@ -729,6 +773,15 @@ export class SyncEngine {
                 for (const item of pendingTxsSummary) {
                     lines.push(`• ${item.date} | ${item.amount > 0 ? '+' : ''}${item.amount.toFixed(2)} € | ${item.desc} ➔ <i>🔴 Pendiente</i>`);
                 }
+            }
+
+            if (transfersDetected.length > 0) {
+                lines.push(`<b>🔀 Traspasos entre cuentas detectados (${transfersDetected.length}):</b>`);
+                for (const m of transfersDetected) lines.push(`• ${m.date} | ${m.amount.toFixed(2)} € | ${m.desc} (un solo apunte, no gasto ni ingreso)`);
+            }
+            if (datesFixed.length > 0) {
+                lines.push(`<b>📅 Movimientos que el banco ha cambiado de fecha, sin duplicar (${datesFixed.length}):</b>`);
+                for (const m of datesFixed) lines.push(`• ${m.date} → ${m.bankDates.join(' / ')} | ${m.amount > 0 ? '+' : ''}${Number(m.amount).toFixed(2)} € | ${m.desc}`);
             }
 
             if (signMismatches.length > 0) {
@@ -788,6 +841,8 @@ export class SyncEngine {
             categorizedCount: categorizedTxsSummary.length,
             pendingCategorizationCount: pendingTxsSummary.length,
             signMismatches,
+            datesFixed,
+            transfersDetected,
             syncedAccountsCount: mappedAccounts.length,
             balanceReconciliations
         };

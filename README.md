@@ -134,6 +134,10 @@ Envía tickets a tu buzón en segundos sin abrir la web:
   El servidor ejecuta un barrido automático programable (por defecto a las **06:00 AM**) para que cuando te despiertes a las 07:00 AM tengas tus saldos actualizados y las facturas emparejadas.
 - **Protección Anti-Duplicados:**  
   Un movimiento del banco no se importa dos veces aunque solapen las fechas de consulta: se reconoce por el identificador del propio banco (si lo da) o por cuenta, fecha, importe y sentido, dando preferencia al mismo concepto para que un pago no «consuma» el apunte de su anulación. Si ya existe un apunte con el mismo concepto, fecha e importe pero con el signo contrario, no se duplica y se avisa para que lo revises.
+- **Fechas que cambian (fecha de operación, fecha valor y contabilización):**  
+  Los bancos dan varias fechas y a veces cambian la fecha (y la referencia) de un movimiento al contabilizarlo, por ejemplo una compra del fin de semana que se contabiliza el lunes. Si un apunte importado ya no lo devuelve el banco y llega otro con el mismo importe, el mismo concepto y una fecha cercana (hasta 3 días, mirando las tres fechas), se reconoce como el mismo movimiento y no se duplica. Si el banco sigue devolviendo los dos, son dos movimientos reales. La sincronización avisa de cuáles ha reconocido así.
+- **Traspasos entre tus cuentas:**  
+  Cuando un importe sale de una cuenta sincronizada y entra en otra (mismo importe, signo contrario, fechas cercanas), se guarda **un solo apunte de traspaso** (origen → destino) y no un gasto más un ingreso, aunque cada banco lo muestre a su manera. También lo reconoce si ya lo creaste a mano. Si hay varias coincidencias posibles, no toca nada y lo importa para que lo revises. Los traspasos detectados aparecen en el resumen de la sincronización.
 - **Sincronización Manual Selectiva:**  
   Posibilidad de sincronizar todas las cuentas vinculadas a la vez o abrir el selector interactivo para centrarse únicamente en una o dos cuentas específicas, además de contar con un botón de sincronización directa en cada cuenta individual.
 
