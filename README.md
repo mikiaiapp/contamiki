@@ -268,8 +268,19 @@ ContaMiki lee su configuración de variables de entorno. **Ninguna clave va escr
 | `PORT` | No | Puerto interno (por defecto `3000`). |
 | `NODE_ENV` | No | `production` en producción. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Para el correo (opción A) | Datos de tu servidor de correo saliente. Ver «Envío de correo» más abajo. |
+| `AGENT_DELETE_KEY` | No | Activa el borrado de apuntes por identificador para un agente o script de confianza (`POST /api/agent/transactions/delete`, cabecera `x-agent-key`). Mínimo 32 caracteres; sin ella el endpoint no existe. Ver «Borrado por un agente» más abajo. |
 | `CENTRAL_EMAIL_URL`, `CENTRAL_EMAIL_KEY` | Para el correo (opción B) | Servicio de correo central que ya tengas montado. Ver «Envío de correo» más abajo. |
 | `ENABLE_BANKING_APP_ID` / `ENABLE_BANKING_KEY_PATH` | No | Credenciales de Open Banking. Lo habitual es configurarlas desde la propia aplicación (ver más arriba «Configuración de Open Banking»). |
+
+#### 🤖 Borrado por un agente (opcional)
+
+Si defines `AGENT_DELETE_KEY`, un script o agente de confianza puede **borrar apuntes por su identificador** con `POST /api/agent/transactions/delete` y la cabecera `x-agent-key`. Cuerpo: `{ "username", "bookId", "ids": [...], "execute": false }`. Pensado para uso interno (red local), no para exponerlo a internet.
+
+- **Solo borra**: no crea ni modifica apuntes. Máximo 20 identificadores por llamada, todos distintos.
+- **Simula por defecto** (`dryRun`): devuelve lo que borraría. Solo borra con `"execute": true`.
+- **Todo o nada**: si algún identificador no existe, no se borra ninguno. Los apuntes con ticket adjunto exigen `"conTicket": true`.
+- **Copia previa** del libro completo en `backups/<libro>/borrado_<fecha>.json` y registro en `agent_borrados.log`.
+- Los clientes con la app abierta deben **recargarla** después: si guardan un estado antiguo, devolverían los apuntes borrados.
 
 #### ✉️ Envío de correo (alta de usuarios, recuperar contraseña, avisos…)
 
@@ -392,6 +403,7 @@ APP_URL=http://localhost:3000
 | `APP_URL` | Recomendada | URL con la que accedes a la aplicación, con protocolo: en local, `http://localhost:3000`. Se usa en los enlaces de los correos (verificar cuenta, recuperar contraseña). Si no la defines, se usa `http://localhost:3000`. |
 | `DATA_DIR` | No | Carpeta donde se guardan los datos (usuarios, apuntes, tickets…). Por defecto, `data/` dentro del proyecto (ya está en el `.gitignore`). Ejemplo: `DATA_DIR=/home/tu_usuario/contamiki-datos`. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Para el correo (opción A) | Datos de tu servidor de correo saliente. Ver «Envío de correo» más abajo. |
+| `AGENT_DELETE_KEY` | No | Activa el borrado de apuntes por identificador para un agente o script de confianza (`POST /api/agent/transactions/delete`, cabecera `x-agent-key`). Mínimo 32 caracteres; sin ella el endpoint no existe. Ver «Borrado por un agente» más abajo. |
 | `CENTRAL_EMAIL_URL`, `CENTRAL_EMAIL_KEY` | Para el correo (opción B) | Servicio de correo central que ya tengas montado. Ver «Envío de correo» más abajo. |
 | `ENABLE_BANKING_APP_ID` / `ENABLE_BANKING_KEY_PATH` | No | Credenciales de Open Banking. Lo habitual es configurarlas desde la propia aplicación (ver más arriba «Configuración de Open Banking»). |
 

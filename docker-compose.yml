@@ -17,5 +17,6 @@ services:
       - SMTP_USER=${SMTP_USER:-}
       - SMTP_PASS=${SMTP_PASS:-}
       - SMTP_FROM=${SMTP_FROM:-}
+      - AGENT_DELETE_KEY=${AGENT_DELETE_KEY:-}
     volumes:
       - /volume1/docker/contamiki/data:/app/data

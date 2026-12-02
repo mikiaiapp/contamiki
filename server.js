@@ -13,6 +13,7 @@ import dotenv from 'dotenv';
 import { BankService } from './bankService.js';
 import { NotificationService } from './notificationService.js';
 import { SyncEngine } from './syncEngine.js';
+import { registerAgentDelete } from './agentDelete.js';
 import { loadSmtpConfig, sendViaSmtp } from './mailer.js';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 
@@ -1668,6 +1669,9 @@ app.get('/api/debug/paths', async (req, res) => {
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });
+
+// Borrado de apuntes por id para un agente externo (opcional: solo si hay AGENT_DELETE_KEY)
+registerAgentDelete(app, { getUserDir, writeIfChanged });
 
 app.get('/api/config', authenticateToken, (req, res) => {
     res.json({ apiKey: process.env.API_KEY || '' });
