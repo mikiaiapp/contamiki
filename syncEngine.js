@@ -307,6 +307,21 @@ export class SyncEngine {
                             extraDates.push(`${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`);
                         }
 
+                        // Cuota fija mensual (p. ej. gas/luz): «CUOTA FIJA MENSUAL A PAGAR 64,00 €» y «Fecha cobro cuota fija día 5 de cada mes». El cargo no coincide con la fecha de la factura:
+                        // se cobra el día indicado del mes de emisión o de los dos siguientes (y si cae en fin de semana, el banco lo pasa al lunes: queda dentro de la ventana de ±3 días)
+                        for (const m of pdfText.matchAll(/CUOTA\s+FIJA\s+MENSUAL\s+A\s+PAGAR[^\d]{0,60}(\d{1,3}(?:\.\d{3})*,\d{2})/gi)) {
+                            const val = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
+                            if (!isNaN(val) && val > 0) extraAmounts.push(val);
+                        }
+                        const diaCuota = pdfText.match(/Fecha\s+cobro\s+cuota\s+fija\s+d[ií]a\s+(\d{1,2})\s+de\s+cada\s+mes/i);
+                        if (diaCuota && ticketDate) {
+                            const base = new Date(ticketDate + 'T00:00:00Z');
+                            for (let k = 0; k <= 2; k++) {
+                                const f = new Date(Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + k, Number(diaCuota[1])));
+                                extraDates.push(f.toISOString().slice(0, 10));
+                            }
+                        }
+
                         // Extraer importe oficial del documento si no venía explícito en el nombre
                         if (!ticketAmount) {
                             const totalMatches = [...pdfText.matchAll(/(?:TOTAL|IMPORTE\s*TOTAL|Total\s*a\s*pagar|Total)[\s:]*([\d.,]+)\s*(?:€|EUR)?/gi)];
