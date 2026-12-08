@@ -151,6 +151,7 @@ Elige cómo quieres recibir tu resumen financiero matutino:
   > 2. Escribe a [@userinfobot](https://t.me/userinfobot) y pulsa *Iniciar* para obtener tu **Chat ID** (ej. `*********`).
   > 3. ¡Importante! Abre el chat de tu nuevo bot y pulsa **«Iniciar»** (`/start`). Pega ambos datos en ContaMiki y pulsa *Probar Telegram*.
 - **✉️ Envío de Email:** Envío automático del resumen matutino a tu correo electrónico personal.
+- **🔗 Enlace a la app:** ambos avisos terminan con un enlace «Abrir ContaMiki» (la dirección que pongas en `APP_URL`) para seguir desde allí; si `APP_URL` no está definida (localhost), no se añade.
 
 ---
 
