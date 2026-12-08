@@ -2,8 +2,10 @@ import fs from 'fs';
 import path from 'path';
 
 export class NotificationService {
-    constructor({ dataDir, sendEmailFn }) {
+    constructor({ dataDir, sendEmailFn, appUrl }) {
         this.dataDir = dataDir;
+        // Enlace a la app que se añade al final de los avisos (solo si es una dirección real, no el localhost por defecto)
+        this.appUrl = appUrl && !/^https?:\/\/localhost\b/i.test(appUrl) ? appUrl : '';
         this.sendEmailFn = sendEmailFn;
         this.settingsFile = path.join(dataDir, 'notification_settings.json');
     }
@@ -99,6 +101,9 @@ export class NotificationService {
                 if (stats) {
                     tgText += `<i>${stats}</i>`;
                 }
+                if (this.appUrl) {
+                    tgText += `\n\n🔗 <a href="${this.appUrl}">Abrir ContaMiki</a>`;
+                }
                 await this.sendTelegram({
                     botToken: settings.telegram.botToken,
                     chatId: settings.telegram.chatId,
@@ -132,10 +137,11 @@ export class NotificationService {
                         <p style="font-size: 15px; line-height: 1.5; color: #334155;">${summary}</p>
                         ${lines.length > 0 ? `<ul style="font-size: 14px; color: #475569; padding-left: 20px;">${htmlLines}</ul>` : ''}
                         ${stats ? `<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 16px; font-size: 12px; color: #64748b; margin-top: 20px;">${stats}</div>` : ''}
+                        ${this.appUrl ? `<p style="text-align:center; margin-top:20px;"><a href="${this.appUrl}" style="display:inline-block; background:#4f46e5; color:#fff; text-decoration:none; font-weight:700; font-size:14px; padding:12px 22px; border-radius:10px;">Abrir ContaMiki</a></p>` : ''}
                         <p style="font-size: 11px; color: #94a3b8; margin-top: 24px; text-align: center;">ContaMiki Self-Hosted • Notificación automática matutina</p>
                     </div>
                 `;
-                const textContent = `${title}\n\n${summary}\n\n${lines.join('\n')}\n\n${stats || ''}`;
+                const textContent = `${title}\n\n${summary}\n\n${lines.join('\n')}\n\n${stats || ''}${this.appUrl ? `\n\nAbrir ContaMiki: ${this.appUrl}` : ''}`;
                 await this.sendEmailFn(targetEmail, `[ContaMiki] ${title}`, textContent, htmlContent);
                 results.email = true;
                 console.log(`[NOTIFY] Email enviado a ${targetEmail}`);

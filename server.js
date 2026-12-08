@@ -162,6 +162,7 @@ const bankService = new BankService({
 
 const notificationService = new NotificationService({
     dataDir: DATA_DIR,
+    appUrl: APP_URL,
     sendEmailFn: sendEmail
 });
 
