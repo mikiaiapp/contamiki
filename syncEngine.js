@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { buildMorningTelegram } from './morningTelegram.js';
 import { bankDatesOf, findMovedExisting, findExistingTransfer, findTransferCounterpart, convertToTransfer } from './syncMatching.js';
 
 // Descripción de un movimiento bancario (Enable Banking / ASPSP)
@@ -836,7 +837,15 @@ export class SyncEngine {
             const squaredCount = balanceReconciliations.filter(r => r.isCuadrado).length;
             const stats = `Cuentas: ${mappedAccounts.length} | Categorizados: ${categorizedTxsSummary.length} | Saldos cuadrados: ${squaredCount}/${balanceReconciliations.length}`;
 
+            // Telegram: formato breve con tabla (morningTelegram.js); el correo conserva su formato de siempre
+            const ahoraLocal = new Date();
+            const telegramText = buildMorningTelegram({
+                fecha: `${String(ahoraLocal.getDate()).padStart(2, '0')}/${String(ahoraLocal.getMonth() + 1).padStart(2, '0')}`,
+                categorizados: categorizedTxsSummary, pendientes: pendingTxsSummary, traspasos: transfersDetected, fechasCambiadas: datesFixed, signos: signMismatches,
+                saldos: balanceReconciliations, facturasEmparejadas: totalMatched, ticketsBuzon: totalPending, cuentas: mappedAccounts.length
+            });
             await this.notificationService.notifyUser(username, {
+                telegramText,
                 title: 'Resumen bancario matutino',
                 summary: totalNewTxs > 0
                     ? `Se han procesado ${totalNewTxs} nuevo(s) movimiento(s) bancario(s).`

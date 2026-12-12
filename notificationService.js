@@ -53,7 +53,7 @@ export class NotificationService {
     /**
      * Sends Telegram notification via Bot API
      */
-    async sendTelegram({ botToken, chatId, text }) {
+    async sendTelegram({ botToken, chatId, text, plain = false }) {
         if (!botToken || !chatId) {
             throw new Error('Telegram bot token and chat ID are required');
         }
@@ -64,7 +64,7 @@ export class NotificationService {
             body: JSON.stringify({
                 chat_id: chatId,
                 text,
-                parse_mode: 'HTML'
+                ...(plain ? {} : { parse_mode: 'HTML' })
             })
         });
         const data = await res.json();
@@ -77,38 +77,46 @@ export class NotificationService {
     /**
      * Dispatches notification across configured channels (Telegram, Email)
      */
-    async notifyUser(username, { title, summary, stats, lines = [] }) {
+    async notifyUser(username, { title, summary, stats, lines = [], telegramText = null }) {
         const settings = this.getUserSettings(username);
         const results = { email: false, telegram: false };
 
         // 1. Telegram Notification
         if (settings.telegram?.enabled && settings.telegram?.botToken && settings.telegram?.chatId) {
             try {
-                let tgText = `📊 <b>ContaMiki | ${title}</b>\n\n`;
-                if (summary) tgText += `${summary}\n\n`;
-                if (lines && lines.length > 0) {
-                    tgText += lines.map(l => {
-                        const trimmed = l.trim();
-                        if (trimmed.startsWith('<b>') || trimmed.startsWith('⚖️') || trimmed.startsWith('📎') || trimmed.startsWith('⏳')) {
-                            return trimmed;
-                        }
-                        if (trimmed.startsWith('•')) {
-                            return trimmed;
-                        }
-                        return `• ${trimmed}`;
-                    }).join('\n') + '\n\n';
+                let tgText;
+                if (telegramText) {
+                    // Formato breve ya compuesto (tabla en <pre>): solo se añade el enlace
+                    tgText = telegramText + (this.appUrl ? `\n\n🔗 <a href="${this.appUrl}">Abrir ContaMiki</a>` : '');
+                } else {
+                    tgText = `📊 <b>ContaMiki | ${title}</b>\n\n`;
+                    if (summary) tgText += `${summary}\n\n`;
+                    if (lines && lines.length > 0) {
+                        tgText += lines.map(l => {
+                            const trimmed = l.trim();
+                            if (trimmed.startsWith('<b>') || trimmed.startsWith('⚖️') || trimmed.startsWith('📎') || trimmed.startsWith('⏳')) {
+                                return trimmed;
+                            }
+                            if (trimmed.startsWith('•')) {
+                                return trimmed;
+                            }
+                            return `• ${trimmed}`;
+                        }).join('\n') + '\n\n';
+                    }
+                    if (stats) {
+                        tgText += `<i>${stats}</i>`;
+                    }
+                    if (this.appUrl) {
+                        tgText += `\n\n🔗 <a href="${this.appUrl}">Abrir ContaMiki</a>`;
+                    }
                 }
-                if (stats) {
-                    tgText += `<i>${stats}</i>`;
+                try {
+                    await this.sendTelegram({ botToken: settings.telegram.botToken, chatId: settings.telegram.chatId, text: tgText });
+                } catch (errHtml) {
+                    // Si Telegram rechaza el HTML (una etiqueta mal cerrada), se reenvía en texto plano para que el aviso no se pierda
+                    console.warn(`[NOTIFY] Telegram HTML rechazado (${errHtml.message}); reenvío en texto plano`);
+                    await this.sendTelegram({ botToken: settings.telegram.botToken, chatId: settings.telegram.chatId, text: tgText.replace(/<[^>]+>/g, ''), plain: true });
                 }
-                if (this.appUrl) {
-                    tgText += `\n\n🔗 <a href="${this.appUrl}">Abrir ContaMiki</a>`;
-                }
-                await this.sendTelegram({
-                    botToken: settings.telegram.botToken,
-                    chatId: settings.telegram.chatId,
-                    text: tgText
-                });
                 results.telegram = true;
                 console.log(`[NOTIFY] Telegram enviado a ${username}`);
             } catch (err) {
