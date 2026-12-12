@@ -1272,25 +1272,6 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
     return timeFilteredList.filter(t => t.isReviewed === false).length;
   }, [timeFilteredList]);
 
-  const pendingVisibleCount = useMemo(() => {
-    const list = filterReviewedState === 'PENDING' ? sortedTransactions : timeFilteredList;
-    return list.filter(t => t.isReviewed === false).length;
-  }, [filterReviewedState, sortedTransactions, timeFilteredList]);
-
-  const handleReviewAllInView = () => {
-    const targetTxs = (filterReviewedState === 'PENDING' ? sortedTransactions : timeFilteredList).filter(t => t.isReviewed === false);
-    if (targetTxs.length === 0) return;
-    const targetIds = new Set(targetTxs.map(t => t.id));
-    const updatedTxs = data.transactions.map(t => {
-      if (targetIds.has(t.id)) {
-        return { ...t, isReviewed: true };
-      }
-      return t;
-    });
-    onUpdateData({ transactions: updatedTxs });
-    setSelectedIds(new Set());
-  };
-
   const duplicateProps = useMemo(() => proposedTransactions.filter(p => p.isDuplicate), [proposedTransactions]);
   const normalProps = useMemo(() => proposedTransactions.filter(p => !p.isDuplicate), [proposedTransactions]);
 
@@ -1571,18 +1552,7 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
                       <CircleDot size={13}/> Desmarcar ({selectedIds.size})
                     </button>
                   </>
-                ) : (
-                  pendingVisibleCount > 0 && (
-                    <button 
-                      onClick={handleReviewAllInView}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-[10px] font-black uppercase shadow-sm transition-all cursor-pointer"
-                      title={`Marcar todos los movimientos pendientes de esta vista (${pendingVisibleCount}) como repasados en bloque`}
-                    >
-                      <CheckCheck size={14} strokeWidth={2.5}/> 
-                      <span>Revisar todos en bloque ({pendingVisibleCount})</span>
-                    </button>
-                  )
-                )}
+                ) : null}
               </div>
             </div>
 
