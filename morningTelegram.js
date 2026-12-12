@@ -38,10 +38,14 @@ export function buildMorningTelegram({ fecha, categorizados = [], pendientes = [
         const sin = saldos.filter(x => x.bankBalance === null || x.bankBalance === undefined);
         const cuadran = saldos.length - mal.length - sin.length;
         L.push('', mal.length ? `⚖️ <b>${mal.length} saldo${mal.length > 1 ? 's' : ''} no cuadra${mal.length > 1 ? 'n' : ''}</b> (${cuadran}/${saldos.length} cuadrados):` : `⚖️ Saldos cuadrados (${cuadran}/${saldos.length}) ${sin.length ? '' : '✅'}${sin.length ? `· ${sin.length} sin saldo del banco` : ''}`.trim());
-        const t = [`${'Cuenta'.padEnd(16)} ${'Saldo €'.padStart(10)} Cuadre`];
+        // Cuadre por cuenta: saldo del banco, saldo de ContaMiki y diferencia («✅» si coinciden). Nombre corto: la primera palabra (o el nombre cortado si dos cuentas empiezan igual).
+        const primera = (n) => String(n ?? '').trim().split(/\s+/)[0] || '';
+        const repetida = (n) => saldos.filter(y => primera(y.accountName) === primera(n)).length > 1;
+        const t = [`${'Cuenta'.padEnd(9)} ${'Banco'.padStart(9)} ${'ContaMiki'.padStart(9)} ${'Dif.'.padStart(6)}`];
         for (const x of saldos) {
             const sinSaldo = x.bankBalance === null || x.bankBalance === undefined;
-            t.push(`${esc(corta(x.accountName, 16).padEnd(16))} ${(sinSaldo ? '—' : dinero(x.bankBalance)).padStart(10)} ${sinSaldo ? '—' : (x.isCuadrado ? '✅' : '⚠ ' + num(x.diff, true))}`);
+            const nombre = esc(corta(repetida(x.accountName) ? x.accountName : primera(x.accountName), 9).padEnd(9));
+            t.push(`${nombre} ${(sinSaldo ? '—' : dinero(x.bankBalance)).padStart(9)} ${(sinSaldo || x.contaBalance === undefined ? '—' : dinero(x.contaBalance)).padStart(9)} ${sinSaldo ? '—'.padStart(6) : (x.isCuadrado ? '✅'.padStart(5) : num(x.diff, true).padStart(6))}`);
         }
         L.push('<pre>' + t.join('\n') + '</pre>');
     }
