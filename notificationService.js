@@ -53,7 +53,7 @@ export class NotificationService {
     /**
      * Sends Telegram notification via Bot API
      */
-    async sendTelegram({ botToken, chatId, text, plain = false }) {
+    async sendTelegram({ botToken, chatId, text, plain = false, buttons = null }) {
         if (!botToken || !chatId) {
             throw new Error('Telegram bot token and chat ID are required');
         }
@@ -64,7 +64,8 @@ export class NotificationService {
             body: JSON.stringify({
                 chat_id: chatId,
                 text,
-                ...(plain ? {} : { parse_mode: 'HTML' })
+                ...(plain ? {} : { parse_mode: 'HTML' }),
+                ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {})
             })
         });
         const data = await res.json();
@@ -77,7 +78,7 @@ export class NotificationService {
     /**
      * Dispatches notification across configured channels (Telegram, Email)
      */
-    async notifyUser(username, { title, summary, stats, lines = [], telegramText = null }) {
+    async notifyUser(username, { title, summary, stats, lines = [], telegramText = null, telegramButtons = null }) {
         const settings = this.getUserSettings(username);
         const results = { email: false, telegram: false };
 
@@ -111,11 +112,11 @@ export class NotificationService {
                     }
                 }
                 try {
-                    await this.sendTelegram({ botToken: settings.telegram.botToken, chatId: settings.telegram.chatId, text: tgText });
+                    await this.sendTelegram({ botToken: settings.telegram.botToken, chatId: settings.telegram.chatId, text: tgText, buttons: telegramButtons });
                 } catch (errHtml) {
                     // Si Telegram rechaza el HTML (una etiqueta mal cerrada), se reenvía en texto plano para que el aviso no se pierda
                     console.warn(`[NOTIFY] Telegram HTML rechazado (${errHtml.message}); reenvío en texto plano`);
-                    await this.sendTelegram({ botToken: settings.telegram.botToken, chatId: settings.telegram.chatId, text: tgText.replace(/<[^>]+>/g, ''), plain: true });
+                    await this.sendTelegram({ botToken: settings.telegram.botToken, chatId: settings.telegram.chatId, text: tgText.replace(/<[^>]+>/g, ''), plain: true, buttons: telegramButtons });
                 }
                 results.telegram = true;
                 console.log(`[NOTIFY] Telegram enviado a ${username}`);

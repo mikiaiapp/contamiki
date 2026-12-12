@@ -25,10 +25,11 @@ const cleanText = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const bankRefOf = (bTx) => bTx.entry_reference || bTx.transaction_id || bTx.internal_transaction_id || null;
 
 export class SyncEngine {
-    constructor({ bankService, notificationService, ticketsInboxDir }) {
+    constructor({ bankService, notificationService, ticketsInboxDir, approvalStore = null }) {
         this.bankService = bankService;
         this.notificationService = notificationService;
         this.ticketsInboxDir = ticketsInboxDir;
+        this.approvalStore = approvalStore;
     }
 
     /**
@@ -650,6 +651,7 @@ export class SyncEngine {
 
                     if (hasCategory && matchedCat) {
                         categorizedTxsSummary.push({
+                            id: newTx.id,
                             date: newTx.date,
                             amount: newTx.amount,
                             desc: newTx.description,
@@ -844,8 +846,20 @@ export class SyncEngine {
                 categorizados: categorizedTxsSummary, pendientes: pendingTxsSummary, traspasos: transfersDetected, fechasCambiadas: datesFixed, signos: signMismatches,
                 saldos: balanceReconciliations, facturasEmparejadas: totalMatched, ticketsBuzon: totalPending, cuentas: mappedAccounts.length
             });
+            // Botón «Aprobar N movimientos»: un lote con los movimientos que la app categorizó sola; el enlace abre una página de ContaMiki que los marca como repasados al confirmar.
+            // Si algo falla aquí, el aviso sale igual (sin botón).
+            let telegramButtons = null;
+            try {
+                const base = this.notificationService.appUrl ? this.notificationService.appUrl.replace(/\/$/, '') : '';
+                if (this.approvalStore && base && categorizedTxsSummary.length > 0) {
+                    const loteId = await this.approvalStore.crear({ username, items: categorizedTxsSummary });
+                    const n = Math.min(categorizedTxsSummary.length, 80);
+                    telegramButtons = [[{ text: `✅ Aprobar ${n} movimiento${n === 1 ? '' : 's'}`, url: `${base}/aprobar/${loteId}` }]];
+                }
+            } catch (e) { console.warn('[NOTIFY] No se pudo crear el lote de aprobación:', e.message); }
             await this.notificationService.notifyUser(username, {
                 telegramText,
+                telegramButtons,
                 title: 'Resumen bancario matutino',
                 summary: totalNewTxs > 0
                     ? `Se han procesado ${totalNewTxs} nuevo(s) movimiento(s) bancario(s).`

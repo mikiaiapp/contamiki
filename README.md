@@ -146,6 +146,7 @@ Envía tickets a tu buzón en segundos sin abrir la web:
 ### 8. 🔔 Notificaciones Multicanal (Telegram, Envío de Email y App)
 Elige cómo quieres recibir tu resumen financiero matutino:
 - **🤖 Bot de Telegram:** Recibe cada mañana un mensaje breve, al grano: una **tabla de ancho fijo** con los movimientos nuevos (fecha, comercio, importe y categoría; los que la IA no ha sabido categorizar salen marcados con ⚠), una línea de resumen (categorizados solos, por categorizar, traspasos, facturas emparejadas y tickets esperando cargo) y el estado de los saldos: una sola frase si cuadran todos, o una tabla con banco, ContaMiki y diferencia de los que no. Si Telegram rechazara el formato, se reenvía en texto plano. El correo conserva su formato detallado.
+  - **✅ Botón «Aprobar N movimientos»:** si hay movimientos que ContaMiki ha categorizado solo, el aviso lleva un botón que abre una página de la app (enlace de un solo uso, no adivinable y válido 7 días) con la lista de esos movimientos. Al confirmar con otro toque pasan a «ya repasados». No cambia ninguna categoría ni importe: para editar una asociación se abre la app desde la propia página. Requiere que `APP_URL` sea una dirección pública (https).
   > **¿Cómo configurarlo en 2 minutos?**
   > 1. Abre Telegram y escribe a [@BotFather](https://t.me/BotFather) el comando `/newbot`. Te dará tu **Bot Token** (ej. `**********:AA*******`).
   > 2. Escribe a [@userinfobot](https://t.me/userinfobot) y pulsa *Iniciar* para obtener tu **Chat ID** (ej. `*********`).

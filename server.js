@@ -14,6 +14,7 @@ import { BankService } from './bankService.js';
 import { NotificationService } from './notificationService.js';
 import { SyncEngine } from './syncEngine.js';
 import { registerAgentDelete } from './agentDelete.js';
+import { ApprovalStore, registerApprovals } from './approvals.js';
 import { loadSmtpConfig, sendViaSmtp } from './mailer.js';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 
@@ -166,10 +167,13 @@ const notificationService = new NotificationService({
     sendEmailFn: sendEmail
 });
 
+const approvalStore = new ApprovalStore(DATA_DIR);   // lotes del botón «Aprobar» del aviso matutino de Telegram
+
 const syncEngine = new SyncEngine({
     bankService,
     notificationService,
-    ticketsInboxDir: TICKETS_INBOX_DIR
+    ticketsInboxDir: TICKETS_INBOX_DIR,
+    approvalStore
 });
 
 // DATOS POR DEFECTO (Para inicializar nuevos usuarios con Logo)
@@ -1673,6 +1677,7 @@ app.get("/api/health", (req, res) => {
 
 // Borrado de apuntes por id para un agente externo (opcional: solo si hay AGENT_DELETE_KEY)
 registerAgentDelete(app, { getUserDir, writeIfChanged });
+registerApprovals(app, { store: approvalStore, readFullUserState, saveFullUserState, appUrl: APP_URL });
 
 app.get('/api/config', authenticateToken, (req, res) => {
     res.json({ apiKey: process.env.API_KEY || '' });
