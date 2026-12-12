@@ -849,14 +849,17 @@ export class SyncEngine {
             // Botón «Aprobar N movimientos»: un lote con los movimientos que la app categorizó sola; el enlace abre una página de ContaMiki que los marca como repasados al confirmar.
             // Si algo falla aquí, el aviso sale igual (sin botón).
             let telegramButtons = null;
+            const baseUrl = this.notificationService.appUrl ? this.notificationService.appUrl.replace(/\/$/, '') : '';
+            const filasBotones = [];
             try {
-                const base = this.notificationService.appUrl ? this.notificationService.appUrl.replace(/\/$/, '') : '';
-                if (this.approvalStore && base && categorizedTxsSummary.length > 0) {
+                if (this.approvalStore && baseUrl && categorizedTxsSummary.length > 0) {
                     const loteId = await this.approvalStore.crear({ username, items: categorizedTxsSummary });
                     const n = Math.min(categorizedTxsSummary.length, 80);
-                    telegramButtons = [[{ text: `✅ Aprobar ${n} movimiento${n === 1 ? '' : 's'}`, url: `${base}/aprobar/${loteId}` }]];
+                    filasBotones.push([{ text: `✅ Aprobar ${n} movimiento${n === 1 ? '' : 's'}`, url: `${baseUrl}/aprobar/${loteId}`, style: 'success' }]);   // verde
                 }
             } catch (e) { console.warn('[NOTIFY] No se pudo crear el lote de aprobación:', e.message); }
+            if (baseUrl) filasBotones.push([{ text: '✏️ Editar categorías', url: baseUrl, style: 'primary' }]);                                               // azul: abre ContaMiki
+            if (filasBotones.length) telegramButtons = filasBotones;
             await this.notificationService.notifyUser(username, {
                 telegramText,
                 telegramButtons,

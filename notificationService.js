@@ -70,6 +70,10 @@ export class NotificationService {
         });
         const data = await res.json();
         if (!data.ok) {
+            // Si Telegram rechazara el color de los botones (campo «style»), se reintenta una vez sin color
+            if (buttons && JSON.stringify(buttons).includes('"style"') && /button|style|markup/i.test(data.description || '')) {
+                return this.sendTelegram({ botToken, chatId, text, plain, buttons: buttons.map(f => f.map(({ style, ...b }) => b)) });
+            }
             throw new Error(data.description || 'Error al enviar mensaje a Telegram');
         }
         return true;
@@ -87,8 +91,8 @@ export class NotificationService {
             try {
                 let tgText;
                 if (telegramText) {
-                    // Formato breve ya compuesto (tabla en <pre>): solo se añade el enlace
-                    tgText = telegramText + (this.appUrl ? `\n\n🔗 <a href="${this.appUrl}">Abrir ContaMiki</a>` : '');
+                    // Formato breve ya compuesto (tabla en <pre>): sin enlace de texto; el acceso a la app va en el botón azul «Editar categorías»
+                    tgText = telegramText;
                 } else {
                     tgText = `📊 <b>ContaMiki | ${title}</b>\n\n`;
                     if (summary) tgText += `${summary}\n\n`;
