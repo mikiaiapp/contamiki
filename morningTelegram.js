@@ -31,14 +31,20 @@ export function buildMorningTelegram({ fecha, categorizados = [], pendientes = [
     if (ticketsBuzon) partes.push(`⏳ ${ticketsBuzon} ticket${ticketsBuzon > 1 ? 's' : ''} esperando cargo`);
     if (!filas.length && !partes.length) partes.push('Sin movimientos nuevos');
     L.push(partes.join(' · '));
-    // Saldos: una sola frase si todo cuadra; si no, una tabla con las cuentas que no cuadran
-    const conSaldo = saldos.filter(s => s.bankBalance !== null && s.bankBalance !== undefined);
-    const mal = conSaldo.filter(s => !s.isCuadrado);
-    if (mal.length) {
-        const t = [`${'Cuenta'.padEnd(10)} ${'Banco'.padStart(9)} ${'Conta'.padStart(9)} ${'Dif.'.padStart(7)}`];
-        for (const s of mal) t.push(`${esc(corta(s.accountName, 10).padEnd(10))} ${num(s.bankBalance).padStart(9)} ${num(s.contaBalance).padStart(9)} ${num(s.diff, true).padStart(7)}`);
-        L.push('', `⚖️ <b>${mal.length} saldo${mal.length > 1 ? 's' : ''} no cuadra${mal.length > 1 ? 'n' : ''}</b> (${conSaldo.length - mal.length}/${conSaldo.length} cuadrados):`, '<pre>' + t.join('\n') + '</pre>');
-    } else if (conSaldo.length) L.push(`⚖️ Saldos cuadrados (${conSaldo.length}/${conSaldo.length}) ✅`);
+    // Saldos: SIEMPRE una tabla con el saldo del banco de cada cuenta y su cuadre (✅ o la diferencia con ContaMiki)
+    const dinero = (v) => { const n = Math.abs(Number(v) || 0).toFixed(2).replace('.', ','); const [e, d] = n.split(','); return (Number(v) < 0 ? '-' : '') + e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + d; };
+    if (saldos.length) {
+        const mal = saldos.filter(x => x.bankBalance !== null && x.bankBalance !== undefined && !x.isCuadrado);
+        const sin = saldos.filter(x => x.bankBalance === null || x.bankBalance === undefined);
+        const cuadran = saldos.length - mal.length - sin.length;
+        L.push('', mal.length ? `⚖️ <b>${mal.length} saldo${mal.length > 1 ? 's' : ''} no cuadra${mal.length > 1 ? 'n' : ''}</b> (${cuadran}/${saldos.length} cuadrados):` : `⚖️ Saldos cuadrados (${cuadran}/${saldos.length}) ${sin.length ? '' : '✅'}${sin.length ? `· ${sin.length} sin saldo del banco` : ''}`.trim());
+        const t = [`${'Cuenta'.padEnd(16)} ${'Saldo €'.padStart(10)} Cuadre`];
+        for (const x of saldos) {
+            const sinSaldo = x.bankBalance === null || x.bankBalance === undefined;
+            t.push(`${esc(corta(x.accountName, 16).padEnd(16))} ${(sinSaldo ? '—' : dinero(x.bankBalance)).padStart(10)} ${sinSaldo ? '—' : (x.isCuadrado ? '✅' : '⚠ ' + num(x.diff, true))}`);
+        }
+        L.push('<pre>' + t.join('\n') + '</pre>');
+    }
     const avisos = [];
     if (fechasCambiadas.length) avisos.push(`📅 ${fechasCambiadas.length} movimiento${fechasCambiadas.length > 1 ? 's' : ''} con la fecha cambiada por el banco (sin duplicar)`);
     if (signos.length) avisos.push(`🔁 <b>${signos.length} con el signo contrario: revisar</b>`);
