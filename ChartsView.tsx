@@ -131,30 +131,6 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ data, currentBook }) => 
       }
   };
 
-  // --- DATA: EVOLUCIÓN PATRIMONIO (Sección 1) ---
-  const savingsData = useMemo(() => {
-    const timeline = new Map<string, number>();
-    const sortedTx = [...data.transactions].sort((a, b) => a.date.localeCompare(b.date));
-    let runningBalance = data.accounts.reduce((acc, a) => acc + a.initialBalance, 0);
-    
-    sortedTx.forEach(t => {
-      let amt = t.amount;
-      const isInternal = t.type === 'TRANSFER' && t.transferAccountId && data.accounts.find(a=>a.id===t.transferAccountId);
-      if (isInternal) amt = 0;
-
-      if (t.date < dateBounds.start) {
-         runningBalance += amt;
-      } else if (t.date <= dateBounds.end) {
-         runningBalance += amt;
-         const key = isMonthlyGranularity ? t.date : (t.date.substring(0, 7) + '-01'); 
-         timeline.set(key, runningBalance);
-      }
-    });
-
-    let result: any[] = Array.from(timeline.entries()).map(([date, balance]) => ({ date, balance })).sort((a, b) => a.date.localeCompare(b.date));
-    return result;
-  }, [data.transactions, dateBounds, data.accounts, isMonthlyGranularity]);
-
   // --- DATA: DRILL DOWN DINÁMICO (Sección 2) ---
   const chartData = useMemo(() => {
       // 1. Transacciones en rango
@@ -340,27 +316,7 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ data, currentBook }) => 
             </div>
         </div>
 
-        {/* SECTION 1: EVOLUCIÓN PATRIMONIO */}
-        <div className="bg-white p-6 md:p-10 rounded-[3rem] shadow-sm border border-slate-100">
-            <div className="flex items-center gap-4 mb-8">
-                <div className="bg-slate-950 p-3 rounded-2xl text-white"><TrendingUp size={20}/></div>
-                <div><h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">Patrimonio Neto</h3><p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Evolución de saldo acumulado</p></div>
-            </div>
-            <div className="h-[250px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={savingsData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                        <defs><linearGradient id="colorBalance" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="#6366f1" stopOpacity={0.2}/><stop offset="95%" stopColor="#6366f1" stopOpacity={0}/></linearGradient></defs>
-                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                        <XAxis dataKey="date" tickFormatter={formatDateLabel} style={{ fontSize: '10px', fontWeight: 'bold', fill: '#94a3b8' }} tickLine={false} axisLine={false} dy={10} minTickGap={30} />
-                        <YAxis domain={['auto', 'auto']} tickFormatter={compactCurrency} style={{ fontSize: '10px', fontWeight: 'bold', fill: '#94a3b8' }} tickLine={false} axisLine={false} width={40} />
-                        <Tooltip content={<CustomTooltip />} />
-                        <Area type="monotone" dataKey="balance" stroke="#6366f1" strokeWidth={3} fillOpacity={1} fill="url(#colorBalance)" name="Patrimonio" connectNulls={false} />
-                    </AreaChart>
-                </ResponsiveContainer>
-            </div>
-        </div>
-
-        {/* SECTION 2: DRILL DOWN (GASTOS E INGRESOS) */}
+        {/* DRILL DOWN (GASTOS E INGRESOS) */}
         <div className="bg-white p-6 md:p-10 rounded-[3rem] shadow-sm border border-slate-100 min-h-[500px] flex flex-col">
             
             {/* HEADER DE NAVEGACIÓN */}
