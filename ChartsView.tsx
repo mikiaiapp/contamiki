@@ -273,6 +273,14 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ data, currentBook }) => 
       return isRefund ? (viewState.itemType === 'INCOME' ? 'Descuenta' : 'Reembolso') : '';
   };
 
+  // Volver al paso anterior del drill-down: categoría → familia → resumen
+  const goBack = () => {
+      if (viewState.level === 'CATEGORY') {
+          const fam = data.families.find(f => f.id === data.categories.find(c => c.id === viewState.itemId)?.familyId);
+          setViewState(fam ? { level: 'FAMILY', itemId: fam.id, itemName: fam.name, itemType: viewState.itemType } : { level: 'ROOT' });
+      } else setViewState({ level: 'ROOT' });
+  };
+
   // Tooltip Customizado
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -356,7 +364,12 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ data, currentBook }) => 
         <div className="bg-white p-6 md:p-10 rounded-[3rem] shadow-sm border border-slate-100 min-h-[500px] flex flex-col">
             
             {/* HEADER DE NAVEGACIÓN */}
-            <div className="flex items-center gap-2 mb-8 border-b border-slate-50 pb-4">
+            <div className="flex items-center gap-2 mb-8 border-b border-slate-50 pb-4 flex-wrap">
+                {viewState.level !== 'ROOT' && (
+                    <button onClick={goBack} title="Volver al paso anterior" className="flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 text-white shadow-lg active:scale-95 touch-manipulation">
+                        <ChevronLeft size={14}/> <span className="text-[10px] font-black uppercase tracking-widest">Volver</span>
+                    </button>
+                )}
                 <button onClick={() => setViewState({ level: 'ROOT' })} className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all active:scale-95 touch-manipulation ${viewState.level === 'ROOT' ? 'bg-slate-900 text-white shadow-lg' : 'bg-slate-50 text-slate-400 active:text-slate-600 lg:hover:text-slate-600'}`}>
                     <Home size={14}/> <span className="text-[10px] font-black uppercase tracking-widest">Resumen</span>
                 </button>
