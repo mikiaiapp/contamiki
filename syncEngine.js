@@ -858,7 +858,8 @@ export class SyncEngine {
                     filasBotones.push([{ text: `✅ Aprobar ${n} movimiento${n === 1 ? '' : 's'}`, url: `${baseUrl}/aprobar/${loteId}`, style: 'success' }]);   // verde
                 }
             } catch (e) { console.warn('[NOTIFY] No se pudo crear el lote de aprobación:', e.message); }
-            if (baseUrl) filasBotones.push([{ text: '✏️ Editar categorías', url: baseUrl, style: 'primary' }]);                                               // azul: abre ContaMiki
+            // Sin movimientos nuevos no hay nada que editar: el botón azul solo sale cuando el aviso trae movimientos
+            if (baseUrl && (categorizedTxsSummary.length > 0 || pendingTxsSummary.length > 0)) filasBotones.push([{ text: '✏️ Editar categorías', url: baseUrl, style: 'primary' }]);                                               // azul: abre ContaMiki
             if (filasBotones.length) telegramButtons = filasBotones;
             await this.notificationService.notifyUser(username, {
                 telegramText,
