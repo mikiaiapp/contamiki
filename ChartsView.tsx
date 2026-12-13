@@ -259,6 +259,20 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ data, currentBook }) => 
 
   }, [data.transactions, viewState, dateBounds, isMonthlyGranularity, data.categories, data.families]);
 
+  // --- MOVIMIENTOS QUE JUSTIFICAN LA CIFRA (nivel categoría), de mayor a menor importe ---
+  const categoryTxs = useMemo(() => {
+      if (viewState.level !== 'CATEGORY' || !viewState.itemId) return [];
+      return data.transactions
+          .filter(t => t.categoryId === viewState.itemId && t.type !== 'TRANSFER' && t.date >= dateBounds.start && t.date <= dateBounds.end)
+          .sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount) || b.date.localeCompare(a.date));
+  }, [data.transactions, viewState, dateBounds]);
+
+  // Ajuste: un movimiento de signo contrario al de la familia (reembolso/devolución) resta de la cifra
+  const adjustmentLabel = (t: Transaction) => {
+      const isRefund = viewState.itemType === 'INCOME' ? t.amount < 0 : t.amount > 0;
+      return isRefund ? (viewState.itemType === 'INCOME' ? 'Descuenta' : 'Reembolso') : '';
+  };
+
   // Tooltip Customizado
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
@@ -552,6 +566,37 @@ export const ChartsView: React.FC<ChartsViewProps> = ({ data, currentBook }) => 
                                     />
                                 </LineChart>
                             </ResponsiveContainer>
+                        </div>
+
+                        {/* MOVIMIENTOS QUE JUSTIFICAN LA CIFRA (de mayor a menor importe) */}
+                        <div className="w-full mt-10">
+                            <div className="flex items-baseline justify-between mb-3">
+                                <h4 className="text-sm font-black text-slate-700 uppercase tracking-widest">Movimientos</h4>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{categoryTxs.length} · de mayor a menor importe · total {formatCurrency(categoryTxs.reduce((a, t) => a + t.amount, 0))}</span>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left">
+                                    <thead>
+                                        <tr className="text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                                            <th className="py-2 pr-3 whitespace-nowrap">Fecha</th>
+                                            <th className="py-2 pr-3">Concepto</th>
+                                            <th className="py-2 pr-3 whitespace-nowrap">Ajuste</th>
+                                            <th className="py-2 text-right whitespace-nowrap">Importe</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {categoryTxs.map(t => (
+                                            <tr key={t.id} className="border-b border-slate-50 last:border-0 lg:hover:bg-slate-50/50">
+                                                <td className="py-2.5 pr-3 text-[11px] text-slate-500 font-medium whitespace-nowrap">{formatDateDisplay(t.date)}</td>
+                                                <td className="py-2.5 pr-3 text-xs font-bold text-slate-700 uppercase break-words">{t.description}</td>
+                                                <td className="py-2.5 pr-3 text-[10px] font-black text-amber-600 uppercase whitespace-nowrap">{adjustmentLabel(t)}</td>
+                                                <td className={`py-2.5 text-sm font-black text-right whitespace-nowrap ${getAmountColorClass(t.amount)}`}>{formatCurrency(t.amount)}</td>
+                                            </tr>
+                                        ))}
+                                        {categoryTxs.length === 0 && <tr><td colSpan={4} className="py-6 text-center text-slate-300 text-xs font-bold uppercase">Sin movimientos</td></tr>}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 )}
