@@ -855,11 +855,11 @@ export class SyncEngine {
                 if (this.approvalStore && baseUrl && categorizedTxsSummary.length > 0) {
                     const loteId = await this.approvalStore.crear({ username, items: categorizedTxsSummary });
                     const n = Math.min(categorizedTxsSummary.length, 80);
-                    filasBotones.push([{ text: `✅ Aprobar ${n} movimiento${n === 1 ? '' : 's'}`, url: `${baseUrl}/aprobar/${loteId}`, style: 'success' }]);   // verde
+                    filasBotones.push([{ text: `✅ Revisar y aprobar ${n} movimiento${n === 1 ? '' : 's'}`, url: `${baseUrl}/aprobar/${loteId}`, style: 'success' }]);   // verde
                 }
             } catch (e) { console.warn('[NOTIFY] No se pudo crear el lote de aprobación:', e.message); }
-            // Sin movimientos nuevos no hay nada que editar: el botón azul solo sale cuando el aviso trae movimientos
-            if (baseUrl && (categorizedTxsSummary.length > 0 || pendingTxsSummary.length > 0)) filasBotones.push([{ text: '✏️ Editar categorías', url: baseUrl, style: 'primary' }]);                                               // azul: abre ContaMiki
+            // Un solo botón: el de aprobar ya lleva a la página con el acceso a editar. El azul «Editar categorías» solo sale si no hay lote que aprobar pero sí movimientos pendientes
+            if (baseUrl && filasBotones.length === 0 && pendingTxsSummary.length > 0) filasBotones.push([{ text: '✏️ Editar categorías', url: baseUrl, style: 'primary' }]);                                               // azul: abre ContaMiki
             if (filasBotones.length) telegramButtons = filasBotones;
             await this.notificationService.notifyUser(username, {
                 telegramText,
