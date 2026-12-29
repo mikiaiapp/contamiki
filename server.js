@@ -1,4 +1,5 @@
 
+import { nombreEstandar } from './ticketNaming.js';
 import express from 'express';
 import { promises as fs } from 'fs';
 import fsSync from 'fs';
@@ -1895,7 +1896,13 @@ app.post('/api/tickets/inbox/upload', async (req, res) => {
             }
         }
 
-        const targetPath = path.join(TICKETS_INBOX_DIR, safeName);
+        // Subida manual (app, atajo del iPhone, etc.): se renombra al formato estándar «AAAA-MM-DD Comercio 12.34 EUR.pdf», igual que las facturas que propone el bot
+        try { safeName = await nombreEstandar(safeName, fileBuffer); } catch (nErr) { console.warn('[TICKETS INBOX] No se pudo normalizar el nombre:', nErr.message); }
+        let targetPath = path.join(TICKETS_INBOX_DIR, safeName);
+        for (let k = 2; fsSync.existsSync(targetPath); k++) {   // no pisar un fichero con el mismo nombre
+            safeName = safeName.replace(/(?: \(\d+\))?(\.[^.]+)$/, ` (${k})$1`);
+            targetPath = path.join(TICKETS_INBOX_DIR, safeName);
+        }
         await fs.writeFile(targetPath, fileBuffer);
         console.log(`[TICKETS INBOX] Archivo subido: ${safeName} (${fileBuffer.length} bytes)`);
         res.json({ success: true, filename: safeName, size: fileBuffer.length });

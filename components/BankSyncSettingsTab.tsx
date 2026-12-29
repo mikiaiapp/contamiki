@@ -322,7 +322,7 @@ export const BankSyncSettingsTab: React.FC<BankSyncSettingsTabProps> = ({
         });
         const d = await res.json();
         if (res.ok && d.success) {
-          setUploadMessage(`✅ ${file.name} subido al buzón`);
+          setUploadMessage(`✅ Subido al buzón como «${d.filename || file.name}»`);
           await loadData();
           setTimeout(() => setUploadMessage(''), 4000);
         } else {
