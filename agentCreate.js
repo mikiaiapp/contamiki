@@ -1,4 +1,5 @@
 // Alta de UN apunte por frase para un agente externo (opcional: desactivado si no hay clave).
+// Un ingreso en una categoría de gasto se guarda como reembolso (resta del gasto), igual que a mano.
 // Con validado: true (Miki ha confirmado el apunte y tiene categoría) entra ya como repasado; si no, «pendiente de revisar».
 // Solo CREA: nunca borra ni modifica apuntes existentes. Por defecto simula (dryRun) y enseña el apunte ya resuelto (cuenta, familia, categoría);
 // para guardarlo hay que enviar execute: true. El apunte queda «pendiente de revisar» (isReviewed: false) y marcado isFromAgent, y cada alta se anota en agent_creados.log
@@ -67,7 +68,7 @@ async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getU
     const famType = (cat) => (familias.find(f => f.id === cat.familyId) || {}).type;
     let cat = null, fam = null, origenCategoria = '';
     if (categoria) {
-        const r = buscar(categorias, categoria, x => famType(x) === type);
+        const r = buscar(categorias, categoria);   // cualquier categoría: un ingreso en una categoría de gasto es un reembolso (devolución) y un gasto en una de ingresos resta de ese ingreso, como a mano
         if (r.error) return { status: 422, body: { error: `Categoría «${categoria}»: ${r.error}`, categorias: r.candidatos } };
         cat = r.item; origenCategoria = 'indicada';
     } else {
@@ -79,9 +80,10 @@ async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getU
     const importeFirmado = type === 'EXPENSE' ? -importeRedondeado : importeRedondeado;
     const parecidos = txs.filter(t => t.accountId === c.item.id && t.date === fecha && Math.abs(Number(t.amount) - importeFirmado) < 0.005)
         .map(t => ({ id: t.id, descripcion: t.description, fecha: t.date, importe: t.amount }));
+    const ajuste = fam && type === 'INCOME' && fam.type === 'EXPENSE' ? 'reembolso' : (fam && type === 'EXPENSE' && fam.type === 'INCOME' ? 'cargo' : '');
     const resuelto = {
         fecha, importe: importeFirmado, tipo: type, descripcion: desc,
-        cuenta: c.item.name, categoria: cat ? cat.name : '', familia: fam ? fam.name : '', origenCategoria: origenCategoria || 'sin categoría (quedará pendiente de categorizar)'
+        cuenta: c.item.name, categoria: cat ? cat.name : '', familia: fam ? fam.name : '', ajuste, origenCategoria: origenCategoria || 'sin categoría (quedará pendiente de categorizar)'
     };
     if (!execute) return { status: 200, body: { dryRun: true, apunte: resuelto, posiblesDuplicados: parecidos } };
 
