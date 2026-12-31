@@ -1,4 +1,5 @@
 // Alta de UN apunte por frase para un agente externo (opcional: desactivado si no hay clave).
+// Con validado: true (Miki ha confirmado el apunte y tiene categoría) entra ya como repasado; si no, «pendiente de revisar».
 // Solo CREA: nunca borra ni modifica apuntes existentes. Por defecto simula (dryRun) y enseña el apunte ya resuelto (cuenta, familia, categoría);
 // para guardarlo hay que enviar execute: true. El apunte queda «pendiente de revisar» (isReviewed: false) y marcado isFromAgent, y cada alta se anota en agent_creados.log
 // (con el id, por si hay que deshacerla con el borrado por id). Clave: AGENT_CREATE_KEY o, si no existe, la misma del agente (AGENT_DELETE_KEY).
@@ -43,7 +44,7 @@ export function registerAgentCreate(app, { readFullUserState, saveFullUserState,
 }
 
 async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getUserDir }) {
-    const { username, bookId, fecha, importe, tipo = 'gasto', descripcion, cuenta, categoria = '', execute = false } = b;
+    const { username, bookId, fecha, importe, tipo = 'gasto', descripcion, cuenta, categoria = '', execute = false, validado = false } = b;
     if (typeof username !== 'string' || !username || typeof bookId !== 'string' || !ID_RE.test(bookId)) return { status: 400, body: { error: 'username y bookId obligatorios' } };
     const type = ({ gasto: 'EXPENSE', ingreso: 'INCOME' })[tipo];
     if (!type) return { status: 400, body: { error: 'tipo: gasto o ingreso' } };
@@ -88,7 +89,7 @@ async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getU
         id: `tx_${crypto.randomBytes(6).toString('hex')}`,
         date: fecha, amount: importeFirmado, description: desc, accountId: c.item.id, type,
         categoryId: cat ? cat.id : '', familyId: fam ? fam.id : '',
-        isValidated: Boolean(cat), isPendingCategorization: !cat, isReviewed: false, isFromAgent: true
+        isValidated: Boolean(cat), isPendingCategorization: !cat, isReviewed: validado === true && Boolean(cat), isFromAgent: true
     };
     txs.push(nuevo);
     libro.transactions = txs;
@@ -97,5 +98,5 @@ async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getU
         await fs.appendFile(path.join(getUserDir(username), 'agent_creados.log'), JSON.stringify({ cuando: new Date().toISOString(), bookId, id: nuevo.id, ...resuelto }) + '\n');
     } catch { /* el log no debe impedir el alta ya hecha */ }
     console.log(`[AGENT CREATE] ${username}/${bookId}: apunte ${nuevo.id} (${importeFirmado} € ${cuenta}) creado`);
-    return { status: 200, body: { creado: { id: nuevo.id, ...resuelto } } };
+    return { status: 200, body: { creado: { id: nuevo.id, ...resuelto, validado: nuevo.isReviewed } } };
 }
