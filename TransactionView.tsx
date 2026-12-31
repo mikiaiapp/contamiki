@@ -42,6 +42,8 @@ interface ProposedTransaction {
 }
 
 const generateId = () => Math.random().toString(36).substring(2, 15);
+// Orden cronológico dentro de un mismo día: por momento de creación (los apuntes sin marca, los antiguos, van antes) y, si empatan, por ID
+const sameDayOrder = (a: Transaction, b: Transaction) => (a.createdAt || '').localeCompare(b.createdAt || '') || a.id.localeCompare(b.id);
 const numberFormatter = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const compressImage = async (file: File): Promise<string> => {
@@ -674,7 +676,8 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
         familyId: indices.cat.get(p.categoryId)?.familyId || '',
         transferAccountId: transAccId,
         attachment: p.attachment,
-        isReviewed: false
+        isReviewed: false,
+        createdAt: new Date().toISOString()
       };
     });
 
@@ -928,8 +931,8 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
       else if (sortField === 'CATEGORY' || sortField === 'ACCOUNT') { vA = a.description; vB = b.description; }
       if (vA < vB) return sortDirection === 'ASC' ? -1 : 1;
       if (vA > vB) return sortDirection === 'ASC' ? 1 : -1;
-      // Secondary sort by ID to ensure stable order matching running balance calculation
-      return sortDirection === 'ASC' ? a.id.localeCompare(b.id) : b.id.localeCompare(a.id);
+      // Desempate dentro del mismo valor: por momento de creación (el más reciente arriba en orden descendente) y, si no hay, por ID; el mismo criterio que el saldo acumulado
+      return sortDirection === 'ASC' ? sameDayOrder(a, b) : sameDayOrder(b, a);
     });
   }, [filteredList, sortField, sortDirection]);
 
@@ -955,7 +958,7 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
       const allTxs = [...data.transactions].sort((a, b) => {
         const dateComp = a.date.localeCompare(b.date);
         if (dateComp !== 0) return dateComp;
-        return a.id.localeCompare(b.id);
+        return sameDayOrder(a, b);
       });
       allTxs.forEach(t => {
         if (t.accountId === activeFilterId) {
@@ -971,7 +974,7 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
       const chronological = [...sortedTransactions].sort((a, b) => {
         const dateComp = a.date.localeCompare(b.date);
         if (dateComp !== 0) return dateComp;
-        return a.id.localeCompare(b.id);
+        return sameDayOrder(a, b);
       });
       chronological.forEach(t => {
         current += t.amount;
@@ -1192,7 +1195,8 @@ export const TransactionView: React.FC<TransactionViewProps> = ({
       familyId: cat?.familyId || '',
       attachment: fAttachment,
       transferAccountId: fType === 'TRANSFER' ? fTransferDest : undefined,
-      isReviewed: editingTx ? (editingTx.isReviewed ?? true) : true
+      isReviewed: editingTx ? (editingTx.isReviewed ?? true) : true,
+      ...(editingTx ? (editingTx.createdAt ? { createdAt: editingTx.createdAt } : {}) : { createdAt: new Date().toISOString() })
     };
     if (editingTx) onUpdateTransaction(tx);
     else onAddTransaction(tx);

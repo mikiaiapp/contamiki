@@ -642,6 +642,7 @@ export class SyncEngine {
                         isPendingCategorization: !hasCategory,
                         isReviewed: false,
                         isFromBankSync: true,
+                        createdAt: new Date().toISOString(),
                         ...(bankRefOf(bTx) ? { bankRef: bankRefOf(bTx) } : {}),
                         bankDates: bankDatesOf(bTx, bookingDate)
                     };

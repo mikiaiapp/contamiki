@@ -49,6 +49,7 @@ export interface Transaction {
   isValidated?: boolean;
   isPendingCategorization?: boolean;
   isReviewed?: boolean;
+  createdAt?: string; // ISO: momento de creación; desempata el orden dentro del mismo día (más reciente arriba)
 }
 
 export interface RecurrentMovement {

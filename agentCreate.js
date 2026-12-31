@@ -89,7 +89,7 @@ async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getU
         id: `tx_${crypto.randomBytes(6).toString('hex')}`,
         date: fecha, amount: importeFirmado, description: desc, accountId: c.item.id, type,
         categoryId: cat ? cat.id : '', familyId: fam ? fam.id : '',
-        isValidated: Boolean(cat), isPendingCategorization: !cat, isReviewed: validado === true && Boolean(cat), isFromAgent: true
+        isValidated: Boolean(cat), isPendingCategorization: !cat, isReviewed: validado === true && Boolean(cat), isFromAgent: true, createdAt: new Date().toISOString()
     };
     txs.push(nuevo);
     libro.transactions = txs;
