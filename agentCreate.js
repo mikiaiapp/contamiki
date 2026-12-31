@@ -25,7 +25,13 @@ function buscar(lista, texto, extra = () => true) {
     if (exactos.length === 1) return { item: exactos[0] };
     const parecidos = cand.filter(x => norm(x.name).includes(t) || (norm(x.name).length >= 4 && t.includes(norm(x.name))));
     if (parecidos.length === 1) return { item: parecidos[0] };
-    return { error: parecidos.length > 1 ? 'ambiguo' : 'no existe', candidatos: (parecidos.length > 1 ? parecidos : cand).map(x => x.name) };
+    // Por palabras (voz: «Santander cuenta común», «efectivo casa»): todas las palabras que importan están en el nombre
+    const vacias = new Set(['de', 'del', 'la', 'el', 'en', 'banco', 'cuenta', 'mi', 'con']);
+    const pal = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9]+/).filter(w => w && !vacias.has(w));
+    const q = pal(texto);
+    const porPalabras = q.length ? cand.filter(x => { const n = pal(x.name); return q.every(w => n.includes(w)); }) : [];
+    if (porPalabras.length === 1) return { item: porPalabras[0] };
+    return { error: parecidos.length > 1 || porPalabras.length > 1 ? 'ambiguo' : 'no existe', candidatos: (parecidos.length > 1 ? parecidos : cand).map(x => x.name) };
 }
 
 export function registerAgentCreate(app, { readFullUserState, saveFullUserState, syncEngine, getUserDir, key = process.env.AGENT_CREATE_KEY || process.env.AGENT_DELETE_KEY || '' }) {
@@ -45,17 +51,18 @@ export function registerAgentCreate(app, { readFullUserState, saveFullUserState,
 }
 
 async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getUserDir }) {
-    const { username, bookId, fecha, importe, tipo = 'gasto', descripcion, cuenta, categoria = '', execute = false, validado = false } = b;
+    const { username, bookId, fecha, importe, tipo = 'gasto', descripcion, cuenta, cuentaDestino = '', categoria = '', execute = false, validado = false } = b;
     if (typeof username !== 'string' || !username || typeof bookId !== 'string' || !ID_RE.test(bookId)) return { status: 400, body: { error: 'username y bookId obligatorios' } };
-    const type = ({ gasto: 'EXPENSE', ingreso: 'INCOME' })[tipo];
-    if (!type) return { status: 400, body: { error: 'tipo: gasto o ingreso' } };
+    const type = ({ gasto: 'EXPENSE', ingreso: 'INCOME', traspaso: 'TRANSFER' })[tipo];
+    if (!type) return { status: 400, body: { error: 'tipo: gasto, ingreso o traspaso' } };
     const imp = Number(importe);
     if (!Number.isFinite(imp) || imp <= 0 || imp > MAX_IMPORTE) return { status: 400, body: { error: `importe: número positivo hasta ${MAX_IMPORTE} (el signo lo pone el tipo)` } };
     const importeRedondeado = Math.round(imp * 100) / 100;
     if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(fecha))) return { status: 400, body: { error: 'fecha: AAAA-MM-DD' } };
     const limite = new Date(Date.now() - DIAS_ATRAS * 86400000).toISOString().slice(0, 10);
     if (fecha > new Date(Date.now() + 86400000).toISOString().slice(0, 10) || fecha < limite) return { status: 400, body: { error: `fecha fuera de rango (entre ${limite} y mañana)` } };
-    const desc = String(descripcion || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    let desc = String(descripcion || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (type === 'TRANSFER' && !desc) desc = 'Traspaso entre cuentas';
     if (desc.length < 2) return { status: 400, body: { error: 'descripcion obligatoria' } };
 
     const state = await readFullUserState(username);
@@ -65,6 +72,28 @@ async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getU
 
     const c = buscar(cuentas, cuenta);
     if (c.error) return { status: 422, body: { error: `Cuenta «${cuenta}»: ${c.error}`, cuentas: c.candidatos } };
+    if (type === 'TRANSFER') {
+        // Traspaso entre cuentas propias: mismo formato que los que detecta la sincronización (origen, destino, importe positivo, sin familia)
+        const d = buscar(cuentas, cuentaDestino);
+        if (d.error) return { status: 422, body: { error: `Cuenta destino «${cuentaDestino}»: ${d.error}`, cuentas: d.candidatos } };
+        if (d.item.id === c.item.id) return { status: 422, body: { error: 'El origen y el destino son la misma cuenta' } };
+        const catT = categorias.find(x => norm(x.name) === 'traspasoentrecuentas');
+        const dup = txs.filter(t => t.type === 'TRANSFER' && t.date === fecha && Math.abs(Number(t.amount) - importeRedondeado) < 0.005 && ((t.accountId === c.item.id && t.transferAccountId === d.item.id) || (t.accountId === d.item.id && t.transferAccountId === c.item.id)))
+            .map(t => ({ id: t.id, descripcion: t.description, fecha: t.date, importe: t.amount }));
+        const res = { fecha, importe: importeRedondeado, tipo: 'TRANSFER', descripcion: desc, cuenta: c.item.name, cuentaDestino: d.item.name, categoria: catT ? catT.name : '', familia: '', ajuste: '', origenCategoria: 'traspaso entre cuentas' };
+        if (!execute) return { status: 200, body: { dryRun: true, apunte: res, posiblesDuplicados: dup } };
+        const nuevoT = {
+            id: `tx_${crypto.randomBytes(6).toString('hex')}`,
+            date: fecha, amount: importeRedondeado, description: desc, accountId: c.item.id, transferAccountId: d.item.id, type: 'TRANSFER',
+            categoryId: catT ? catT.id : '', familyId: '', isValidated: true, isPendingCategorization: false, isReviewed: validado === true, isFromAgent: true, createdAt: new Date().toISOString()
+        };
+        txs.push(nuevoT);
+        libro.transactions = txs;
+        await saveFullUserState(username, state);
+        try { await fs.appendFile(path.join(getUserDir(username), 'agent_creados.log'), JSON.stringify({ cuando: new Date().toISOString(), bookId, id: nuevoT.id, ...res }) + '\n'); } catch { /* el log no debe impedir el alta ya hecha */ }
+        console.log(`[AGENT CREATE] ${username}/${bookId}: traspaso ${nuevoT.id} (${importeRedondeado} € ${c.item.name} → ${d.item.name}) creado`);
+        return { status: 200, body: { creado: { id: nuevoT.id, ...res, validado: nuevoT.isReviewed } } };
+    }
     const famType = (cat) => (familias.find(f => f.id === cat.familyId) || {}).type;
     let cat = null, fam = null, origenCategoria = '';
     if (categoria) {
