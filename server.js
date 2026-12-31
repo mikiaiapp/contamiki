@@ -15,6 +15,7 @@ import { BankService } from './bankService.js';
 import { NotificationService } from './notificationService.js';
 import { SyncEngine } from './syncEngine.js';
 import { registerAgentDelete } from './agentDelete.js';
+import { registerAgentCreate } from './agentCreate.js';
 import { ApprovalStore, registerApprovals } from './approvals.js';
 import { loadSmtpConfig, sendViaSmtp } from './mailer.js';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
@@ -1678,6 +1679,8 @@ app.get("/api/health", (req, res) => {
 
 // Borrado de apuntes por id para un agente externo (opcional: solo si hay AGENT_DELETE_KEY)
 registerAgentDelete(app, { getUserDir, writeIfChanged });
+// Alta de un apunte por frase (solo crea, simulación por defecto; misma clave del agente)
+registerAgentCreate(app, { readFullUserState, saveFullUserState, syncEngine, getUserDir });
 registerApprovals(app, { store: approvalStore, readFullUserState, saveFullUserState, appUrl: APP_URL });
 
 app.get('/api/config', authenticateToken, (req, res) => {

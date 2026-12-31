@@ -1,0 +1,101 @@
+// Alta de UN apunte por frase para un agente externo (opcional: desactivado si no hay clave).
+// Solo CREA: nunca borra ni modifica apuntes existentes. Por defecto simula (dryRun) y enseña el apunte ya resuelto (cuenta, familia, categoría);
+// para guardarlo hay que enviar execute: true. El apunte queda «pendiente de revisar» (isReviewed: false) y marcado isFromAgent, y cada alta se anota en agent_creados.log
+// (con el id, por si hay que deshacerla con el borrado por id). Clave: AGENT_CREATE_KEY o, si no existe, la misma del agente (AGENT_DELETE_KEY).
+import { promises as fs } from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+
+const ID_RE = /^[A-Za-z0-9_-]{3,64}$/;
+const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest();
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const MAX_IMPORTE = 20000;
+const DIAS_ATRAS = 400;
+let cola = Promise.resolve();   // un alta cada vez
+
+const hoy = () => new Date().toISOString().slice(0, 10);
+
+function buscar(lista, texto, extra = () => true) {
+    const t = norm(texto);
+    if (!t) return { error: 'vacío' };
+    const cand = lista.filter(x => x.active !== false && extra(x));
+    const exactos = cand.filter(x => norm(x.name) === t);
+    if (exactos.length === 1) return { item: exactos[0] };
+    const parecidos = cand.filter(x => norm(x.name).includes(t) || (norm(x.name).length >= 4 && t.includes(norm(x.name))));
+    if (parecidos.length === 1) return { item: parecidos[0] };
+    return { error: parecidos.length > 1 ? 'ambiguo' : 'no existe', candidatos: (parecidos.length > 1 ? parecidos : cand).map(x => x.name) };
+}
+
+export function registerAgentCreate(app, { readFullUserState, saveFullUserState, syncEngine, getUserDir, key = process.env.AGENT_CREATE_KEY || process.env.AGENT_DELETE_KEY || '' }) {
+    app.post('/api/agent/transactions/create', async (req, res) => {
+        if (key.length < 32) return res.status(404).json({ error: 'No disponible' });
+        if (!crypto.timingSafeEqual(sha256(req.headers['x-agent-key'] || ''), sha256(key))) return res.status(401).json({ error: 'No autorizado' });
+        const trabajo = cola.then(() => crear(req.body || {}, { readFullUserState, saveFullUserState, syncEngine, getUserDir }));
+        cola = trabajo.catch(() => {});
+        try {
+            const r = await trabajo;
+            res.status(r.status || 200).json(r.body);
+        } catch (err) {
+            console.error('[AGENT CREATE]', err);
+            res.status(500).json({ error: 'Error al crear el apunte' });
+        }
+    });
+}
+
+async function crear(b, { readFullUserState, saveFullUserState, syncEngine, getUserDir }) {
+    const { username, bookId, fecha, importe, tipo = 'gasto', descripcion, cuenta, categoria = '', execute = false } = b;
+    if (typeof username !== 'string' || !username || typeof bookId !== 'string' || !ID_RE.test(bookId)) return { status: 400, body: { error: 'username y bookId obligatorios' } };
+    const type = ({ gasto: 'EXPENSE', ingreso: 'INCOME' })[tipo];
+    if (!type) return { status: 400, body: { error: 'tipo: gasto o ingreso' } };
+    const imp = Number(importe);
+    if (!Number.isFinite(imp) || imp <= 0 || imp > MAX_IMPORTE) return { status: 400, body: { error: `importe: número positivo hasta ${MAX_IMPORTE} (el signo lo pone el tipo)` } };
+    const importeRedondeado = Math.round(imp * 100) / 100;
+    if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha) || Number.isNaN(Date.parse(fecha))) return { status: 400, body: { error: 'fecha: AAAA-MM-DD' } };
+    const limite = new Date(Date.now() - DIAS_ATRAS * 86400000).toISOString().slice(0, 10);
+    if (fecha > new Date(Date.now() + 86400000).toISOString().slice(0, 10) || fecha < limite) return { status: 400, body: { error: `fecha fuera de rango (entre ${limite} y mañana)` } };
+    const desc = String(descripcion || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    if (desc.length < 2) return { status: 400, body: { error: 'descripcion obligatoria' } };
+
+    const state = await readFullUserState(username);
+    const libro = state && state.booksData && state.booksData[bookId];
+    if (!libro) return { status: 404, body: { error: 'Libro no encontrado' } };
+    const cuentas = libro.accounts || [], categorias = libro.categories || [], familias = libro.families || [], txs = libro.transactions || [];
+
+    const c = buscar(cuentas, cuenta);
+    if (c.error) return { status: 422, body: { error: `Cuenta «${cuenta}»: ${c.error}`, cuentas: c.candidatos } };
+    const famType = (cat) => (familias.find(f => f.id === cat.familyId) || {}).type;
+    let cat = null, fam = null, origenCategoria = '';
+    if (categoria) {
+        const r = buscar(categorias, categoria, x => famType(x) === type);
+        if (r.error) return { status: 422, body: { error: `Categoría «${categoria}»: ${r.error}`, categorias: r.candidatos } };
+        cat = r.item; origenCategoria = 'indicada';
+    } else {
+        const s = syncEngine.findCategorySuggestion(desc, type, txs, categorias, familias);
+        if (s.categoryId) { cat = categorias.find(x => x.id === s.categoryId); origenCategoria = 'aprendida por el comercio'; }
+    }
+    if (cat) fam = familias.find(f => f.id === cat.familyId) || null;
+
+    const importeFirmado = type === 'EXPENSE' ? -importeRedondeado : importeRedondeado;
+    const parecidos = txs.filter(t => t.accountId === c.item.id && t.date === fecha && Math.abs(Number(t.amount) - importeFirmado) < 0.005)
+        .map(t => ({ id: t.id, descripcion: t.description, fecha: t.date, importe: t.amount }));
+    const resuelto = {
+        fecha, importe: importeFirmado, tipo: type, descripcion: desc,
+        cuenta: c.item.name, categoria: cat ? cat.name : '', familia: fam ? fam.name : '', origenCategoria: origenCategoria || 'sin categoría (quedará pendiente de categorizar)'
+    };
+    if (!execute) return { status: 200, body: { dryRun: true, apunte: resuelto, posiblesDuplicados: parecidos } };
+
+    const nuevo = {
+        id: `tx_${crypto.randomBytes(6).toString('hex')}`,
+        date: fecha, amount: importeFirmado, description: desc, accountId: c.item.id, type,
+        categoryId: cat ? cat.id : '', familyId: fam ? fam.id : '',
+        isValidated: Boolean(cat), isPendingCategorization: !cat, isReviewed: false, isFromAgent: true
+    };
+    txs.push(nuevo);
+    libro.transactions = txs;
+    await saveFullUserState(username, state);
+    try {
+        await fs.appendFile(path.join(getUserDir(username), 'agent_creados.log'), JSON.stringify({ cuando: new Date().toISOString(), bookId, id: nuevo.id, ...resuelto }) + '\n');
+    } catch { /* el log no debe impedir el alta ya hecha */ }
+    console.log(`[AGENT CREATE] ${username}/${bookId}: apunte ${nuevo.id} (${importeFirmado} € ${cuenta}) creado`);
+    return { status: 200, body: { creado: { id: nuevo.id, ...resuelto } } };
+}
