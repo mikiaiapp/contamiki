@@ -1642,37 +1642,6 @@ app.post('/api/data', authenticateToken, async (req, res) => {
     }
 });
 
-app.get('/api/debug/paths', async (req, res) => {
-    try {
-        const dataDir = DATA_DIR;
-        const usersFile = GLOBAL_USERS_FILE;
-        
-        let files = [];
-        try {
-            files = await fs.readdir(dataDir);
-        } catch (e) {
-            files = [`Error reading dir: ${e.message}`];
-        }
-
-        let rootFiles = [];
-        try {
-            rootFiles = await fs.readdir(__dirname);
-        } catch (e) {
-            rootFiles = [`Error reading root: ${e.message}`];
-        }
-
-        res.json({
-            DATA_DIR: dataDir,
-            GLOBAL_USERS_FILE: usersFile,
-            dataDirContents: files,
-            rootDirContents: rootFiles,
-            env: process.env.DATA_DIR || 'Not set'
-        });
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
 app.get("/api/health", (req, res) => {
     res.json({ status: "ok" });
 });

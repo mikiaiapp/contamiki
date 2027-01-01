@@ -2,6 +2,9 @@
 
 > `package.json`: 1.5.0. Historial reconstruido desde el repositorio el 1/1/2027 (726 cambios, de enero a diciembre de 2026) y agrupado por etapas. Detalle en [`docs/FUNCIONAMIENTO.md`](docs/FUNCIONAMIENTO.md).
 
+## 2027-01
+- **Seguridad:** se retira una ruta de diagnóstico que la app no usaba.
+
 ## 2026-12
 - **Agentes externos:** alta de un apunte por frase (solo crea, simula por defecto; traspasos entre cuentas propias, ingresos en familia de gasto como reembolso, búsqueda de cuentas por palabras, entrada ya repasada si se valida) y **borrado por identificador** (simula por defecto, copia previa y registro).
 - **Aviso matutino de Telegram** breve: tabla de ancho fijo con los movimientos, resumen, **cuadre de cuentas** en tabla y botón **«Revisar y aprobar N movimientos»** (página de un solo uso con «Cerrar y volver a Telegram»).
