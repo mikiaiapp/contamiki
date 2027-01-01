@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manual de Usuario - ContaMiki</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Outfit:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #1e293b;
+            --gold: #c9a96e;
+            --gold-dark: #a68b5a;
+            --paper: #ffffff;
+            --paper-dark: #f8fafc;
+            --border: #e2e8f0;
+            --slate: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--ink);
+            background-color: var(--paper-dark);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 3rem auto;
+            background: white;
+            padding: 4rem;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 4rem;
+            border-bottom: 2px solid var(--paper-dark);
+            padding-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            color: var(--ink);
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--gold-dark);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            border-left: 4px solid var(--gold);
+            padding-left: 1rem;
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h3 {
+            font-size: 1.3rem;
+            color: var(--ink);
+            margin-top: 2rem;
+        }
+
+        p {
+            margin-bottom: 1.25rem;
+            color: var(--slate);
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 12px;
+            margin: 2rem 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border: 1px solid var(--border);
+        }
+
+        .tip {
+            background: rgba(201, 169, 110, 0.1);
+            border-left: 4px solid var(--gold);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+
+        .tip strong {
+            color: var(--gold-dark);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        ul, ol {
+            margin-bottom: 1.5rem;
+            padding-left: 1.5rem;
+        }
+
+        li {
+            margin-bottom: 0.75rem;
+            color: var(--slate);
+        }
+
+        code {
+            background: var(--paper-dark);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: monospace;
+            color: var(--ink);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 5rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--slate);
+        }
+
+        @media print {
+            body { background: white; }
+            .container { 
+                box-shadow: none; 
+                border: none; 
+                margin: 0; 
+                padding: 0;
+                width: 100%;
+            }
+            .no-print { display: none; }
+        }
+
+        .print-btn {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--ink);
+            color: white;
+            border: none;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .print-btn:hover {
+            transform: translateY(-2px);
+            background: var(--gold-dark);
+        }
+
+        table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+        th { background: var(--paper-dark); }
+        blockquote.tip { border-left: 4px solid var(--gold); background: var(--paper-dark); margin: 1rem 0; padding: 0.6rem 1rem; }
+
+        table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+        th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+        th { background: var(--paper-dark); }
+        blockquote.tip { border-left: 4px solid var(--gold); background: var(--paper-dark); margin: 1rem 0; padding: 0.6rem 1rem; }
+    </style>
+</head>
+<body>
+
+    <button class="print-btn no-print" onclick="window.print()">
+        🖨️ Guardar como PDF
+    </button>
+
+    <div class="container">
+        <header>
+            <h1>ContaMiki</h1>
+            <div class="subtitle">Manual de Usuario v1.5 (enero de 2027).</div>
+        </header>
+
+<p><strong>Versión 1.5 (enero de 2027).</strong> Cómo se usa. Instalación y configuración: <a href="README.md"><code>README.md</code></a>. Funcionamiento por dentro: <a href="docs/FUNCIONAMIENTO.md"><code>docs/FUNCIONAMIENTO.md</code></a>.</p>
+<hr />
+<h2>1. Qué hace</h2>
+<p>ContaMiki es tu <strong>contabilidad personal y familiar</strong>: anotas o importas tus movimientos, se <strong>sincroniza con tu banco</strong>, <strong>empareja tus tickets</strong> con los cargos, y te da <strong>gráficos</strong> y un <strong>aviso cada mañana</strong>. Tus datos están en tu propio servidor.</p>
+<hr />
+<h2>2. Entrar</h2>
+<ol>
+<li><strong>Regístrate</strong> con tu correo y verifica con el enlace que recibirás.</li>
+<li>Activa el <strong>doble factor</strong> (app autenticadora) en el <strong>menú de usuario → Seguridad 2FA</strong>.</li>
+<li>Activa <strong>Face ID / huella</strong>: al entrar con contraseña y código, la app te ofrece activarlo; después entras con un toque.</li>
+<li>Instala la app en el móvil («Añadir a pantalla de inicio»).</li>
+</ol>
+<hr />
+<h2>3. Cuentas, familias y categorías</h2>
+<ul>
+<li><strong>Cuentas:</strong> tus cuentas corrientes, ahorro, efectivo o tarjetas, cada una con su divisa, icono y saldo.</li>
+<li><strong>Familias:</strong> grandes bloques (Hogar, Alimentación, Transporte, Ocio, Salud, Nóminas…).</li>
+<li><strong>Categorías:</strong> dentro de cada familia, lo concreto (Mercadona, Carnicería, Restaurantes…).</li>
+<li>Puedes tener <strong>varias contabilidades</strong> (Casa, Negocio…) y cambiar entre ellas al instante.</li>
+</ul>
+<hr />
+<h2>4. Apuntes</h2>
+<ul>
+<li><strong>Nuevo apunte:</strong> fecha, cuenta, importe y categoría. Un cobro que asignas a una familia de gasto se queda como <strong>reembolso</strong> (resta del gasto, no cambia de signo).</li>
+<li><strong>⭐ Favoritos:</strong> guarda los apuntes que repites (el pan, el café) y créalos con <strong>un toque</strong>.</li>
+<li><strong>🔁 Recurrentes:</strong> alquiler, nóminas, suscripciones… con periodicidad mensual, quincenal, trimestral o anual y aviso de pendientes.</li>
+<li><strong>Transferencias</strong> entre tus cuentas.</li>
+<li><strong>Revisar:</strong> cada apunte está <em>pendiente de revisar</em> o <em>validado</em> (✓). «Puntear» revisa varios.</li>
+<li><strong>Importar</strong> extractos Excel o CSV: se detectan las columnas y ves una vista previa antes de confirmar.</li>
+</ul>
+<hr />
+<h2>4 bis. Tickets y facturas</h2>
+<ul>
+<li>Adjunta <strong>PDF o fotos</strong> a un movimiento y ábrelos en el visor (zoom, pantalla completa, descargar).</li>
+<li><strong>Buzón de tickets:</strong> deja PDFs o fotos en la carpeta compartida, o súbelos desde el iPhone con el atajo <strong>«Subir a ContaMiki»</strong> (Compartir → Subir a ContaMiki). Al pulsar <strong>«Conciliar tickets del buzón ahora»</strong> (o en el barrido diario) se emparejan con el cargo del banco por importe y fecha.</li>
+<li>Lo que subes a mano se renombra al formato <code>AAAA-MM-DD Comercio 12.34 EUR.pdf</code>.</li>
+</ul>
+<hr />
+<h2>5. Banco</h2>
+<p>En <em>Ajustes → Bancos &amp; Tickets</em> conecta tu banco con <strong>Open Banking</strong> (guía en el README), asigna cada cuenta del banco a una de tus cuentas y la app <strong>sincroniza sola cada mañana</strong> (o a mano, todas las cuentas o solo una). No duplica movimientos, reconoce los que cambian de fecha y detecta los <strong>traspasos</strong> entre tus cuentas. Comprueba que los <strong>saldos cuadran</strong> con los del banco.</p>
+<hr />
+<h2>6. Gráficos y resumen</h2>
+<ul>
+<li><strong>Resumen:</strong> patrimonio, ahorro del periodo, gastos e ingresos por familias; en el móvil, una tarjeta y pestañas <em>Gastos / Ingresos</em>.</li>
+<li><strong>Gráficos:</strong> pulsa una familia y luego una categoría; al llegar verás los <strong>movimientos que suman esa cifra</strong>, de mayor a menor importe. «Volver» sube un nivel.</li>
+<li><strong>Análisis con IA</strong> (si está configurada).</li>
+</ul>
+<hr />
+<h2>7. Avisos de cada mañana</h2>
+<p>En <em>Ajustes → Bancos &amp; Tickets</em> activa <strong>Telegram</strong> (crea tu bot con @BotFather, pon el token y tu Chat ID y pulsa <em>Probar</em>) y/o <strong>correo</strong>. Recibes una tabla con los movimientos nuevos, un resumen y el <strong>cuadre de cuentas</strong>. El botón <strong>«Revisar y aprobar N movimientos»</strong> abre una página de un solo uso para darlos por repasados sin tocar categorías ni importes.</p>
+<hr />
+<h2>8. Compartir con otras personas</h2>
+<p>Invita a tu pareja o socios a una contabilidad con permiso de <strong>edición</strong> o de <strong>solo lectura</strong> (<em>Ajustes → Usuarios</em>).</p>
+<hr />
+<h2>9. Copias de seguridad</h2>
+<p>Hay una <strong>copia diaria automática</strong> de cada contabilidad; se restauran desde <em>Ajustes → Gestión</em>.</p>
+<hr />
+<h2>10. Solución de problemas</h2>
+<ul>
+<li><strong>No entra Face ID:</strong> la pantalla de acceso explica por qué (no admitido, no activado, cancelado…). Actívalo tras entrar con contraseña y código.</li>
+<li><strong>Un movimiento aparece dos veces:</strong> revisa si es un traspaso entre tus cuentas; la app lo detecta al sincronizar.</li>
+<li><strong>Un ticket no se empareja:</strong> comprueba que el importe y la fecha coinciden (±3 días) o pon el comercio en el nombre del fichero.</li>
+<li><strong>No llega el correo de verificación:</strong> revisa el correo no deseado y la configuración de correo del servidor.</li>
+<li><strong>Los cambios no se guardan:</strong> el indicador de guardado muestra el estado; recarga la app.</li>
+</ul>
+
+        <footer>
+            Manual de ContaMiki - © 2027
+        </footer>
+    </div>
+
+</body>
+</html>

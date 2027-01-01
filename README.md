@@ -27,6 +27,13 @@
 
 ---
 
+## 📚 Documentación
+- [Manual de usuario](Manual_Usuario_ContaMiki.md) · [versión imprimible](Manual_Usuario.html)
+- [Funcionamiento completo (referencia)](docs/FUNCIONAMIENTO.md) · [Guía de desarrollo](docs/DESARROLLO.md)
+- [Estructura](STRUCTURE.md) · [Historial de cambios](CHANGELOG.md) · [AGENTS.md](AGENTS.md) (para asistentes de IA)
+
+---
+
 ## ✨ ¿Por qué ContaMiki?
 
 | Característica | Aplicaciones bancarias típicas | Hojas de cálculo tradicionales | ContaMiki 📊 |
